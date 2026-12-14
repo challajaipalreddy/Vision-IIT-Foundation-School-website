@@ -1,0 +1,59 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Defaulters Report{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>Fee Defaulters Report ({{ defaulters|length }})</h1>
+      <p class="muted">Students with pending dues strictly above &#8377;{{ "{:,.2f}".format(min_due) }}.</p>
+    </div>
+    <a href="{{ url_for('admin_fees.report_defaulters', academic_year_id=year_id, min_due=min_due, export='csv') }}" class="btn btn-secondary">Export CSV</a>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <select name="academic_year_id">
+      {% for y in years %}
+        <option value="{{ y.id }}" {% if y.id == year_id %}selected{% endif %}>{{ y.name }}</option>
+      {% endfor %}
+    </select>
+    <label>Pending Above (&#8377;):
+      <input type="number" step="1" min="0" name="min_due" value="{{ min_due }}" style="width:120px;">
+    </label>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+  </form>
+
+  {% if defaulters %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Adm. No</th>
+        <th>Student</th>
+        <th>Class &amp; Roll</th>
+        <th>Parent Mobile</th>
+        <th>Charged</th>
+        <th>Paid</th>
+        <th>Pending Due</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in defaulters %}
+      <tr>
+        <td><strong>{{ d.student.admission_no }}</strong></td>
+        <td>{{ d.student.name }}</td>
+        <td>{{ d.enrollment.class_level.name }}-{{ d.enrollment.section.name }} (Roll {{ d.enrollment.class_roll_no }})</td>
+        <td>{{ d.student.mobile }}</td>
+        <td>&#8377;{{ "{:,.2f}".format(d.summary.total_charged) }}</td>
+        <td>&#8377;{{ "{:,.2f}".format(d.summary.total_paid) }}</td>
+        <td><strong class="text-due">&#8377;{{ "{:,.2f}".format(d.summary.total_pending) }}</strong></td>
+        <td><a href="{{ url_for('admin_fees.collect_payment', student_id=d.student.id, academic_year_id=year_id) }}" class="btn btn-primary">Collect</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No students found with dues above &#8377;{{ "{:,.2f}".format(min_due) }}.</p>
+  {% endif %}
+</div>
+{% endblock %}

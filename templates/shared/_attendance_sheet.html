@@ -1,0 +1,143 @@
+{# Reusable Morning & Afternoon attendance sheet shared by Admin and Faculty portals #}
+<div class="session-tabs">
+  <a href="{{ morning_tab_url }}" class="session-tab {% if slot == 'morning' %}active{% endif %}">
+    Morning (1st Period)
+  </a>
+  <a href="{{ afternoon_tab_url }}" class="session-tab {% if slot == 'afternoon' %}active{% endif %}">
+    Afternoon (After Lunch)
+  </a>
+</div>
+
+<form method="get" class="filter-bar">
+  <input type="hidden" name="session_slot" value="{{ slot }}">
+  <label>Date:
+    <input type="date" name="date" value="{{ chosen_date }}">
+  </label>
+  <button type="submit" class="btn btn-secondary btn-sm">Load Date</button>
+</form>
+
+{% if enrollments %}
+<div class="stat-grid" style="margin-bottom: 16px;">
+  <div class="stat-box highlight"><span class="stat-val" id="cnt-present">0</span><span class="stat-name">Present</span></div>
+  <div class="stat-box"><span class="stat-val text-due" id="cnt-absent">0</span><span class="stat-name">Absent</span></div>
+  <div class="stat-box"><span class="stat-val" id="cnt-late">0</span><span class="stat-name">Late</span></div>
+</div>
+
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="date" value="{{ chosen_date }}">
+  <input type="hidden" name="session_slot" value="{{ slot }}">
+
+  <div style="margin-bottom: 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+    <div class="form-actions">
+      <button type="button" id="mark-all-present" class="btn btn-secondary">Mark All Present</button>
+      {% if slot == 'afternoon' and morning_status_map %}
+        <button type="button" id="copy-morning-btn" class="btn btn-secondary">Copy Morning Statuses</button>
+      {% endif %}
+    </div>
+    <button type="submit" class="btn btn-primary">Save {{ 'Morning' if slot == 'morning' else 'Afternoon' }} Attendance</button>
+  </div>
+
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Roll</th>
+        <th>Adm. No</th>
+        <th>Student Name</th>
+        <th>Status</th>
+        <th>Remarks (Optional)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for enr in enrollments %}
+      {% set rec = saved_records.get(enr.student_id) %}
+      {% set cur_status = rec.status if rec else 'present' %}
+      <tr data-student-id="{{ enr.student_id }}">
+        <td><strong>{{ enr.class_roll_no }}</strong></td>
+        <td>{{ enr.student.admission_no }}</td>
+        <td>
+          <strong>{{ enr.student.name }}</strong>
+          {% if enr.student.mobile %}
+            <br><span class="muted">{{ enr.student.mobile }}</span>
+          {% endif %}
+        </td>
+        <td>
+          <div class="att-pill-group">
+            <label class="att-pill pill-present">
+              <input type="radio" name="status_{{ enr.student_id }}" value="present" class="att-radio" {% if cur_status == 'present' %}checked{% endif %}>
+              <span>Present</span>
+            </label>
+            <label class="att-pill pill-absent">
+              <input type="radio" name="status_{{ enr.student_id }}" value="absent" class="att-radio" {% if cur_status == 'absent' %}checked{% endif %}>
+              <span>Absent</span>
+            </label>
+            <label class="att-pill pill-late">
+              <input type="radio" name="status_{{ enr.student_id }}" value="late" class="att-radio" {% if cur_status == 'late' %}checked{% endif %}>
+              <span>Late</span>
+            </label>
+          </div>
+        </td>
+        <td>
+          <input type="text" name="remarks_{{ enr.student_id }}" value="{{ rec.remarks if rec else '' }}" placeholder="Optional note" style="padding:6px 8px; width:175px;">
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div style="margin-top: 16px;">
+    <button type="submit" class="btn btn-primary">Save {{ 'Morning' if slot == 'morning' else 'Afternoon' }} Attendance</button>
+  </div>
+</form>
+
+<script>
+  (function () {
+    var morningStatusMap = {{ morning_status_map | tojson if morning_status_map is defined else '{}' }};
+
+    function updateCounts() {
+      var p = 0, a = 0, l = 0;
+      document.querySelectorAll(".att-radio:checked").forEach(function (r) {
+        if (r.value === "present") p++;
+        else if (r.value === "absent") a++;
+        else if (r.value === "late") l++;
+      });
+      var ep = document.getElementById("cnt-present");
+      var ea = document.getElementById("cnt-absent");
+      var el = document.getElementById("cnt-late");
+      if (ep) ep.textContent = p;
+      if (ea) ea.textContent = a;
+      if (el) el.textContent = l;
+    }
+
+    document.querySelectorAll(".att-radio").forEach(function (r) {
+      r.addEventListener("change", updateCounts);
+    });
+
+    var markAll = document.getElementById("mark-all-present");
+    if (markAll) {
+      markAll.addEventListener("click", function () {
+        document.querySelectorAll('.att-radio[value="present"]').forEach(function (r) {
+          r.checked = true;
+        });
+        updateCounts();
+      });
+    }
+
+    var copyBtn = document.getElementById("copy-morning-btn");
+    if (copyBtn && morningStatusMap) {
+      copyBtn.addEventListener("click", function () {
+        Object.keys(morningStatusMap).forEach(function (sid) {
+          var st = morningStatusMap[sid];
+          var target = document.querySelector('input[name="status_' + sid + '"][value="' + st + '"]');
+          if (target) target.checked = true;
+        });
+        updateCounts();
+      });
+    }
+
+    updateCounts();
+  })();
+</script>
+{% else %}
+<p class="muted">No active students in this section.</p>
+{% endif %}

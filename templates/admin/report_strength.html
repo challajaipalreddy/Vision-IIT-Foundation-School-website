@@ -1,0 +1,75 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Strength Report{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>Student Strength Report</h1>
+      <p class="muted">Opening, New Admissions, Re-admissions, Promoted In, Transfers Out, Closing, and Year-on-Year change.</p>
+    </div>
+    <a href="{{ url_for('admin_fees.report_strength', academic_year_id=year_id, export='csv') }}" class="btn btn-secondary">Export CSV</a>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <select name="academic_year_id" onchange="this.form.submit()">
+      {% for y in years %}
+        <option value="{{ y.id }}" {% if y.id == year_id %}selected{% endif %}>{{ y.name }}{% if y.is_current %} (Current){% endif %}</option>
+      {% endfor %}
+    </select>
+  </form>
+
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Class</th>
+        <th>Sec</th>
+        <th>Opening</th>
+        <th>New Adm.</th>
+        <th>Re-adm.</th>
+        <th>Promoted In</th>
+        <th>Left (Out)</th>
+        <th>Closing</th>
+        <th>{% if prev_year %}YoY vs {{ prev_year.name }}{% else %}YoY{% endif %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><strong>{{ r.class_name }}</strong></td>
+        <td>{{ r.section_name }}</td>
+        <td>{{ r.opening }}</td>
+        <td>{{ r.new_adm }}</td>
+        <td>{{ r.re_adm }}</td>
+        <td>{{ r.promoted_in }}</td>
+        <td>{{ r.transfers_out }}</td>
+        <td><strong>{{ r.closing }}</strong></td>
+        <td>
+          {% if prev_year %}
+            {{ "%+d"|format(r.yoy_diff) }} ({{ "%+.1f"|format(r.yoy_pct) }}%)
+          {% else %}
+            -
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      <tr style="background:#F8FAFC; font-weight:700;">
+        <td colspan="2">TOTAL</td>
+        <td>{{ totals.opening }}</td>
+        <td>{{ totals.new }}</td>
+        <td>{{ totals.re_adm }}</td>
+        <td>{{ totals.promoted_in }}</td>
+        <td>{{ totals.left }}</td>
+        <td>{{ totals.closing }}</td>
+        <td>
+          {% if prev_year %}
+            {{ "%+d"|format(totals.yoy_diff) }} ({{ "%+.1f"|format(totals.yoy_pct) }}%)
+          {% else %}
+            -
+          {% endif %}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

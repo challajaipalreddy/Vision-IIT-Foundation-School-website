@@ -1,0 +1,102 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Long Absentees Tracker{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>Long Absentees Tracker (All Sections)</h1>
+      <p class="muted">
+        Lists students across <strong>all classes &amp; sections</strong> who have
+        <strong>{{ min_days }}+ consecutive or full absent days</strong> or are <strong>below 75% attendance</strong> in the selected period.
+      </p>
+    </div>
+    <div class="form-actions">
+      <a href="{{ url_for('admin_students.attendance_overview') }}" class="btn btn-secondary">Daily Overview</a>
+      <a href="{{ url_for('admin_students.attendance_report') }}" class="btn btn-secondary">Class Dots &amp; % Report</a>
+      <a href="{{ url_for('admin_students.long_absentees', class_id=selected_class_id or '', section_id=selected_section_id or '', min_days=min_days, start_date=start_date, end_date=end_date, export='csv') }}" class="btn btn-secondary">Export CSV</a>
+    </div>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <label>Class:
+      <select name="class_id" onchange="this.form.submit()">
+        <option value="0" {% if not selected_class_id %}selected{% endif %}>All Classes</option>
+        {% for c in classes %}
+          <option value="{{ c.id }}" {% if selected_class_id == c.id %}selected{% endif %}>Class {{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Section:
+      <select name="section_id" onchange="this.form.submit()">
+        <option value="0" {% if not selected_section_id %}selected{% endif %}>All Sections</option>
+        {% for sec in sections %}
+          <option value="{{ sec.id }}" {% if selected_section_id == sec.id %}selected{% endif %}>
+            Class {{ sec.class_level.name }} - {{ sec.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Min Absent Days:
+      <input type="number" name="min_days" value="{{ min_days }}" min="1" max="60" style="width:70px;">
+    </label>
+    <label>From: <input type="date" name="start_date" value="{{ start_date }}"></label>
+    <label>To: <input type="date" name="end_date" value="{{ end_date }}"></label>
+    <button type="submit" class="btn btn-primary btn-sm">Find Long Absentees</button>
+  </form>
+
+  {% if rows %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Class &amp; Section</th>
+        <th>Roll</th>
+        <th>Adm. No</th>
+        <th>Student Name</th>
+        <th>Parent Mobile</th>
+        <th>Current Streak</th>
+        <th>Absent Days / Sessions</th>
+        <th>Attendance %</th>
+        <th>Last Present</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><strong>{{ r.class_section }}</strong></td>
+        <td>{{ r.enrollment.class_roll_no }}</td>
+        <td>{{ r.student.admission_no }}</td>
+        <td><a href="{{ url_for('admin_students.student_detail', student_id=r.student.id) }}"><strong>{{ r.student.name }}</strong></a></td>
+        <td><strong>{{ r.student.mobile }}</strong></td>
+        <td>
+          {% if r.current_streak >= min_days %}
+            <span class="badge-absent">{{ r.current_streak }} day(s) in a row</span>
+          {% elif r.current_streak > 0 %}
+            <span class="badge-warn">{{ r.current_streak }} day(s)</span>
+          {% else %}
+            <span class="muted">Returned</span>
+          {% endif %}
+        </td>
+        <td>{{ r.full_absent_days }} full day(s) <span class="muted">({{ r.absent_sessions }}/{{ r.total_sessions }} sessions)</span></td>
+        <td>
+          <strong>{{ r.pct }}%</strong>
+          {% if r.is_low %}
+            <span class="badge-absent">Low (&lt;75%)</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if r.last_present %}
+            {{ r.last_present.strftime('%d-%b-%Y') }}
+          {% else %}
+            <span class="badge-absent">Never Marked Present</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No long absentees found for the selected filter ({{ start_date }} to {{ end_date }}).</p>
+  {% endif %}
+</div>
+{% endblock %}

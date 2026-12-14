@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Student placeholder illustration">
+  <rect width="240" height="240" rx="28" fill="#EEF4FF"/>
+  <circle cx="48" cy="48" r="14" fill="#FFC93C" opacity="0.65"/>
+  <circle cx="196" cy="54" r="10" fill="#FF7A8A" opacity="0.65"/>
+  <circle cx="192" cy="188" r="12" fill="#4FC3F7" opacity="0.65"/>
+  <!-- Shoulders / Uniform -->
+  <path d="M56 218c6-38 30-56 64-56s58 18 64 56H56z" fill="#1F3A93"/>
+  <path d="M98 164l22 24 22-24" fill="#FFFFFF"/>
+  <!-- Head -->
+  <circle cx="120" cy="108" r="42" fill="#FFD6B0"/>
+  <!-- Hair -->
+  <path d="M78 106c0-28 19-48 42-48s42 20 42 48c-8-14-21-20-42-20s-34 6-42 20z" fill="#2D3142"/>
+  <!-- Eyes and Smile -->
+  <circle cx="105" cy="108" r="4.5" fill="#1E293B"/>
+  <circle cx="135" cy="108" r="4.5" fill="#1E293B"/>
+  <circle cx="97" cy="118" r="5" fill="#FF7A8A" opacity="0.5"/>
+  <circle cx="143" cy="118" r="5" fill="#FF7A8A" opacity="0.5"/>
+  <path d="M107 123c4 7 22 7 26 0" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Book -->
+  <path d="M74 176l46 12v34l-46-12z" fill="#FFC93C" stroke="#1F3A93" stroke-width="3"/>
+  <path d="M166 176l-46 12v34l46-12z" fill="#FFF8DC" stroke="#1F3A93" stroke-width="3"/>
+</svg>

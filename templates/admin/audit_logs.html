@@ -1,0 +1,56 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Audit Log{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>Audit Log</h1>
+      <p class="muted">Immutable record of changes to students, enrollments, fee structures, concessions, payments, and cancellations.</p>
+    </div>
+    <a href="{{ url_for('admin_fees.audit_logs', start_date=start_date, end_date=end_date, actor=actor, export='csv') }}" class="btn btn-secondary">Export CSV</a>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <select name="actor">
+      <option value="">All Users</option>
+      {% for u in actors %}
+        <option value="{{ u }}" {% if u == actor %}selected{% endif %}>{{ u }}</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="start_date" value="{{ start_date }}" title="From Date">
+    <input type="date" name="end_date" value="{{ end_date }}" title="To Date">
+    <button type="submit" class="btn btn-secondary">Filter</button>
+    <a href="{{ url_for('admin_fees.audit_logs') }}" class="btn btn-secondary">Reset</a>
+  </form>
+
+  {% if logs %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Time (UTC)</th>
+        <th>User</th>
+        <th>Entity</th>
+        <th>Action</th>
+        <th>Old Value</th>
+        <th>New Value</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in logs %}
+      <tr>
+        <td style="white-space:nowrap;">{{ l.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        <td><strong>{{ l.actor }}</strong></td>
+        <td>{{ l.entity_type }} #{{ l.entity_id }}</td>
+        <td>{{ l.action }}</td>
+        <td>{{ l.old_value or '-' }}</td>
+        <td>{{ l.new_value or '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No audit log entries match this filter.</p>
+  {% endif %}
+</div>
+{% endblock %}

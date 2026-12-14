@@ -1,0 +1,63 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Fee Collection Report{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>Fee Collection Report</h1>
+      <p class="muted">Collected and pending amounts grouped by fee head, class, section, and payment date range.</p>
+    </div>
+    <a href="{{ url_for('admin_fees.report_collection', academic_year_id=year_id, class_level_id=class_id, section_id=section_id, start_date=start_date, end_date=end_date, export='csv') }}" class="btn btn-secondary">Export CSV</a>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <select name="academic_year_id">
+      {% for y in years %}
+        <option value="{{ y.id }}" {% if y.id == year_id %}selected{% endif %}>{{ y.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="class_level_id">
+      <option value="">All Classes</option>
+      {% for c in classes %}
+        <option value="{{ c.id }}" {% if c.id == class_id %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="section_id">
+      <option value="">All Sections</option>
+      {% for s in sections %}
+        <option value="{{ s.id }}" {% if s.id == section_id %}selected{% endif %}>{{ s.class_level.name }}-{{ s.name }}</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="start_date" value="{{ start_date }}" title="From Date">
+    <input type="date" name="end_date" value="{{ end_date }}" title="To Date">
+    <button type="submit" class="btn btn-secondary">Apply</button>
+    <a href="{{ url_for('admin_fees.report_collection') }}" class="btn btn-secondary">Reset</a>
+  </form>
+
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Fee Head</th>
+        <th>Charged (INR)</th>
+        <th>Concession (INR)</th>
+        <th>Collected in Range (INR)</th>
+        <th>Pending (INR)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in head_rows %}
+      <tr>
+        <td><strong>{{ r.head }}</strong></td>
+        <td>&#8377;{{ "{:,.2f}".format(r.charged) }}</td>
+        <td>&#8377;{{ "{:,.2f}".format(r.concession) }}</td>
+        <td><strong>&#8377;{{ "{:,.2f}".format(r.collected) }}</strong></td>
+        <td><strong class="text-due">&#8377;{{ "{:,.2f}".format(r.pending) }}</strong></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="muted">No fee data for this filter.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

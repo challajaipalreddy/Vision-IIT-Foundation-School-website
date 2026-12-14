@@ -1,0 +1,83 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Attendance Report{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>Class Attendance Report {% if selected_section %}— Class {{ selected_section.class_level.name }}-{{ selected_section.name }}{% endif %}</h1>
+      <p class="muted">Morning &amp; Afternoon attendance percentage across the selected date range. Students below 75% are flagged.</p>
+    </div>
+    <div class="form-actions">
+      <a href="{{ url_for('admin_students.attendance_overview') }}" class="btn btn-secondary">Daily Overview</a>
+      <a href="{{ url_for('admin_students.long_absentees') }}" class="btn btn-secondary">Long Absentees Tracker</a>
+      {% if selected_section %}
+        <a href="{{ url_for('admin_students.attendance_report', section_id=selected_section.id, start_date=start_date, end_date=end_date, export='csv') }}" class="btn btn-secondary">Export CSV</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <label>Class &amp; Section:
+      <select name="section_id" onchange="this.form.submit()">
+        {% for sec in sections %}
+          <option value="{{ sec.id }}" {% if selected_section and sec.id == selected_section.id %}selected{% endif %}>
+            Class {{ sec.class_level.name }} - {{ sec.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Week of: <input type="date" name="week_of" value="{{ weekly_dots.week_start_iso if weekly_dots else end_date }}"></label>
+    <label>From: <input type="date" name="start_date" value="{{ start_date }}"></label>
+    <label>To: <input type="date" name="end_date" value="{{ end_date }}"></label>
+    <button type="submit" class="btn btn-primary btn-sm">Load Report</button>
+  </form>
+</div>
+
+{% set report_endpoint = 'admin_students.attendance_report' %}
+{% include "shared/_attendance_dots_matrix.html" %}
+
+<div class="panel">
+  <h2>Date-Range Summary ({{ start_date }} to {{ end_date }})</h2>
+
+  {% if rows %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Roll</th>
+        <th>Adm. No</th>
+        <th>Student Name</th>
+        <th>Parent Mobile</th>
+        <th>Morning</th>
+        <th>Afternoon</th>
+        <th>Late</th>
+        <th>Absent</th>
+        <th>Attendance %</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><strong>{{ r.enrollment.class_roll_no }}</strong></td>
+        <td>{{ r.student.admission_no }}</td>
+        <td><a href="{{ url_for('admin_students.student_detail', student_id=r.student.id) }}"><strong>{{ r.student.name }}</strong></a></td>
+        <td>{{ r.student.mobile }}</td>
+        <td>{{ r.m_present }} / {{ r.m_total }}</td>
+        <td>{{ r.a_present }} / {{ r.a_total }}</td>
+        <td>{{ r.late }}</td>
+        <td>{{ r.absent }}</td>
+        <td>
+          <strong>{{ r.pct }}%</strong>
+          {% if r.is_low %}
+            <span class="badge-absent">Low (&lt;75%)</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No active students found for this section.</p>
+  {% endif %}
+</div>
+{% endblock %}

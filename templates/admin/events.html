@@ -1,0 +1,50 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Manage Events{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h1>Events &amp; Announcements</h1>
+    <a href="{{ url_for('admin.event_new') }}" class="btn btn-primary">Add Event</a>
+  </div>
+
+  {% if events %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Image</th>
+        <th>Date</th>
+        <th>Title</th>
+        <th>Description</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ev in events %}
+      <tr>
+        <td>
+          {% if ev.image %}
+            <img src="{{ image_url(ev.image) }}" alt="{{ ev.title }}" class="thumb-sm">
+          {% else %}
+            <span class="muted">None</span>
+          {% endif %}
+        </td>
+        <td>{{ ev.event_date.strftime('%Y-%m-%d') }}</td>
+        <td>{{ ev.title }}</td>
+        <td>{{ ev.description[:90] }}{% if ev.description|length > 90 %}...{% endif %}</td>
+        <td class="actions-cell">
+          <a href="{{ url_for('admin.event_edit', event_id=ev.id) }}" class="btn btn-secondary">Edit</a>
+          <form method="post" action="{{ url_for('admin.event_delete', event_id=ev.id) }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger" onclick="return confirm('Delete this event?');">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No events added yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

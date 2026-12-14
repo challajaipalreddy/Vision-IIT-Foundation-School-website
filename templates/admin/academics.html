@@ -1,0 +1,123 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Academic Structure{% endblock %}
+
+{% block content %}
+<h1>Academic Structure</h1>
+<p class="muted">Manage academic years, classes (LKG–10), and sections.</p>
+
+<div class="two-col">
+  <section class="panel">
+    <h2>Academic Years</h2>
+    <form method="post" action="{{ url_for('admin_students.academic_year_new') }}" novalidate>
+      {{ year_form.hidden_tag() }}
+      <div class="form-group">
+        {{ year_form.name.label }}
+        {{ year_form.name(placeholder="e.g., 2027-28") }}
+      </div>
+      <div class="form-check">
+        {{ year_form.set_current() }} {{ year_form.set_current.label }}
+      </div>
+      <button type="submit" class="btn btn-primary">Add Academic Year</button>
+    </form>
+
+    <table class="admin-table" style="margin-top: 16px;">
+      <thead>
+        <tr>
+          <th>Year</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for y in years %}
+        <tr>
+          <td><strong>{{ y.name }}</strong></td>
+          <td>{% if y.is_current %}<span class="badge-paid">Current</span>{% else %}Inactive{% endif %}</td>
+          <td>
+            {% if not y.is_current %}
+            <form method="post" action="{{ url_for('admin_students.academic_year_set_current', year_id=y.id) }}" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-secondary">Set Current</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Add Class or Section</h2>
+    <form method="post" action="{{ url_for('admin_students.class_new') }}" novalidate>
+      {{ class_form.hidden_tag() }}
+      <div class="two-col">
+        <div class="form-group">
+          {{ class_form.name.label }}
+          {{ class_form.name(placeholder="e.g., Nursery or 11") }}
+        </div>
+        <div class="form-group">
+          {{ class_form.sort_order.label }}
+          {{ class_form.sort_order() }}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Add Class</button>
+    </form>
+
+    <hr style="margin: 20px 0; border: 0; border-top: 1px solid #E5E7EB;">
+
+    <form method="post" action="{{ url_for('admin_students.section_new') }}" novalidate>
+      {{ section_form.hidden_tag() }}
+      <div class="two-col">
+        <div class="form-group">
+          {{ section_form.class_level_id.label }}
+          {{ section_form.class_level_id() }}
+        </div>
+        <div class="form-group">
+          {{ section_form.name.label }}
+          {{ section_form.name(placeholder="e.g., D") }}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-secondary">Add Section</button>
+    </form>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Classes &amp; Sections (Rename)</h2>
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Order</th>
+        <th>Class Name</th>
+        <th>Sections</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in classes %}
+      <tr>
+        <td>{{ c.sort_order }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin_students.class_rename', class_id=c.id) }}" class="inline-form" style="display:flex; gap:6px; align-items:center;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="name" value="{{ c.name }}" style="width: 110px; padding: 5px 8px;">
+            <button type="submit" class="btn btn-secondary">Rename</button>
+          </form>
+        </td>
+        <td>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            {% for s in c.sections %}
+            <form method="post" action="{{ url_for('admin_students.section_rename', section_id=s.id) }}" class="inline-form" style="display:flex; gap:4px; align-items:center;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="text" name="name" value="{{ s.name }}" style="width: 52px; padding: 4px 6px;">
+              <button type="submit" class="btn btn-secondary">Save</button>
+            </form>
+            {% endfor %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

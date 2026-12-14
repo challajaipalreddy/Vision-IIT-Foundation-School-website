@@ -1,0 +1,63 @@
+{% extends "faculty/base_faculty.html" %}
+{% block title %}Attendance Report{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>Attendance Summary — Class {{ assignment.section.class_level.name }}-{{ assignment.section.name }}</h1>
+      <p class="muted">Date range attendance across Morning &amp; Afternoon sessions. Students below 75% are highlighted.</p>
+    </div>
+    <a href="{{ url_for('faculty.attendance_report', start_date=start_date, end_date=end_date, export='csv') }}" class="btn btn-secondary">Export CSV</a>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <label>Week of: <input type="date" name="week_of" value="{{ weekly_dots.week_start_iso if weekly_dots else end_date }}"></label>
+    <label>From: <input type="date" name="start_date" value="{{ start_date }}"></label>
+    <label>To: <input type="date" name="end_date" value="{{ end_date }}"></label>
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+  </form>
+</div>
+
+{% set selected_section = none %}
+{% set report_endpoint = 'faculty.attendance_report' %}
+{% include "shared/_attendance_dots_matrix.html" %}
+
+<div class="panel">
+  <h2>Date-Range Summary ({{ start_date }} to {{ end_date }})</h2>
+
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Roll</th>
+        <th>Adm. No</th>
+        <th>Student Name</th>
+        <th>Morning</th>
+        <th>Afternoon</th>
+        <th>Late</th>
+        <th>Absent</th>
+        <th>Attendance %</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><strong>{{ r.enrollment.class_roll_no }}</strong></td>
+        <td>{{ r.student.admission_no }}</td>
+        <td>{{ r.student.name }}</td>
+        <td>{{ r.m_present }} / {{ r.m_total }}</td>
+        <td>{{ r.a_present }} / {{ r.a_total }}</td>
+        <td>{{ r.late }}</td>
+        <td>{{ r.absent }}</td>
+        <td>
+          <strong>{{ r.pct }}%</strong>
+          {% if r.is_low %}
+            <span class="badge-absent">Low (&lt;75%)</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

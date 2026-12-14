@@ -1,0 +1,136 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Fee Setup{% endblock %}
+
+{% block content %}
+<div class="panel-head">
+  <div>
+    <h1>Fee Setup (Per Academic Year)</h1>
+    <p class="muted">Configure fee heads, class-by-class amounts, and bus stop fees.</p>
+  </div>
+  <form method="get" class="filter-bar" style="margin-bottom:0;">
+    <select name="academic_year_id" onchange="this.form.submit()">
+      {% for y in years %}
+        <option value="{{ y.id }}" {% if y.id == year_id %}selected{% endif %}>{{ y.name }}{% if y.is_current %} (Current){% endif %}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<section class="panel">
+  <h2>Class-by-Class Fee Structure</h2>
+  <p class="muted">Changes apply only to new enrollments/promotions created after saving; existing snapshot charges are untouched.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="save_structure">
+    <input type="hidden" name="academic_year_id" value="{{ year_id }}">
+
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Class</th>
+          {% for h in editable_heads %}
+            <th>{{ h.name }}<br><span class="muted" style="font-weight:400; font-size:0.8rem;">{{ 'New only' if h.applies_to == 'new_only' else 'All' }}</span></th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in classes %}
+        <tr>
+          <td><strong>{{ c.name }}</strong></td>
+          {% for h in editable_heads %}
+          <td>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              name="amt_{{ c.id }}_{{ h.id }}"
+              value="{{ existing_map.get((c.id, h.id), 0.0) }}"
+              style="width: 110px; padding: 6px 8px;"
+            >
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div style="margin-top: 16px;">
+      <button type="submit" class="btn btn-primary">Save Fee Structure</button>
+    </div>
+  </form>
+</section>
+
+<div class="two-col">
+  <section class="panel">
+    <h2>Fee Heads</h2>
+    <form method="post" action="{{ url_for('admin_fees.fee_head_new') }}" novalidate>
+      {{ head_form.hidden_tag() }}
+      <div class="form-group">
+        {{ head_form.name.label }}
+        {{ head_form.name(placeholder="e.g., Library Fee") }}
+      </div>
+      <div class="form-group">
+        {{ head_form.applies_to.label }}
+        {{ head_form.applies_to() }}
+      </div>
+      <div class="form-check">{{ head_form.is_one_time() }} {{ head_form.is_one_time.label }}</div>
+      <div class="form-check">{{ head_form.is_optional() }} {{ head_form.is_optional.label }}</div>
+      <button type="submit" class="btn btn-primary">Add Fee Head</button>
+    </form>
+
+    <table class="admin-table" style="margin-top: 16px;">
+      <thead>
+        <tr><th>Name</th><th>Applies To</th><th>One-time</th><th>Optional</th></tr>
+      </thead>
+      <tbody>
+        {% for h in heads %}
+        <tr>
+          <td><strong>{{ h.name }}</strong></td>
+          <td>{{ 'New only' if h.applies_to == 'new_only' else 'All' }}</td>
+          <td>{{ 'Yes' if h.is_one_time else 'No' }}</td>
+          <td>{{ 'Yes' if h.is_optional else 'No' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Transport / Bus Stops</h2>
+    <form method="post" action="{{ url_for('admin_fees.transport_stop_new') }}" novalidate>
+      {{ stop_form.hidden_tag() }}
+      <div class="form-group">
+        {{ stop_form.academic_year_id.label }}
+        {{ stop_form.academic_year_id() }}
+      </div>
+      <div class="two-col">
+        <div class="form-group">
+          {{ stop_form.name.label }}
+          {{ stop_form.name(placeholder="e.g., Pedapadu") }}
+        </div>
+        <div class="form-group">
+          {{ stop_form.amount.label }}
+          {{ stop_form.amount(placeholder="3600") }}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Add Bus Stop</button>
+    </form>
+
+    <table class="admin-table" style="margin-top: 16px;">
+      <thead>
+        <tr><th>Stop Name</th><th>Annual Fee</th></tr>
+      </thead>
+      <tbody>
+        {% for st in stops %}
+        <tr>
+          <td><strong>{{ st.name }}</strong></td>
+          <td>&#8377;{{ "{:,.2f}".format(st.amount) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="2" class="muted">No bus stops for this year yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ student.name }} ({{ student.admission_no }}){% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div style="display:flex; gap:16px; align-items:center;">
+      <img src="{{ image_url(student.photo) }}" alt="{{ student.name }}" class="thumb-lg" style="width:90px; height:90px;">
+      <div>
+        <h1 style="margin-bottom:4px;">{{ student.name }} <span class="badge-paid">{{ student.status }}</span></h1>
+        <p class="muted" style="margin:0;">
+          Admission No: <strong>{{ student.admission_no }}</strong> •
+          Mobile: <strong>{{ student.mobile }}</strong> •
+          Father: {{ student.father_name }} • Mother: {{ student.mother_name }}
+        </p>
+        <p class="muted" style="margin:4px 0 0;">
+          DOB: {{ student.date_of_birth.strftime('%d-%b-%Y') }} • Gender: {{ student.gender }} • Address: {{ student.address }}
+        </p>
+      </div>
+    </div>
+
+    <div class="form-actions" style="flex-wrap:wrap;">
+      <a href="{{ url_for('admin_students.student_edit', student_id=student.id) }}" class="btn btn-secondary">Edit / Change Section</a>
+      {% if active_enr %}
+        <a href="{{ url_for('admin_fees.collect_payment', student_id=student.id) }}" class="btn btn-primary">Collect Fee</a>
+        <a href="{{ url_for('admin_fees.student_concessions', student_id=student.id) }}" class="btn btn-secondary">Concessions</a>
+        <a href="{{ url_for('admin_students.student_transfer_out', student_id=student.id) }}" class="btn btn-danger">Transfer Out</a>
+      {% else %}
+        <a href="{{ url_for('admin_students.student_re_admit', student_id=student.id) }}" class="btn btn-primary">Re-admit Student</a>
+      {% endif %}
+      <a href="{{ url_for('admin_students.student_delete', student_id=student.id) }}" class="btn btn-danger">Delete</a>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Enrollment History Across All Years</h2>
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Academic Year</th>
+        <th>Class &amp; Section</th>
+        <th>Roll No</th>
+        <th>Type</th>
+        <th>Status</th>
+        <th>Joined</th>
+        <th>Left / Reason</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for enr in student.enrollments %}
+      <tr>
+        <td><strong>{{ enr.academic_year.name }}</strong></td>
+        <td>{{ enr.class_level.name }} - {{ enr.section.name }}</td>
+        <td>{{ enr.class_roll_no }}</td>
+        <td>{{ enr.admission_type }}</td>
+        <td>{{ enr.status }}</td>
+        <td>{{ enr.joined_on.strftime('%d-%b-%Y') }}</td>
+        <td>
+          {% if enr.left_on %}
+            {{ enr.left_on.strftime('%d-%b-%Y') }} ({{ enr.leave_reason }})
+          {% else %}
+            -
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if siblings %}
+<div class="panel">
+  <h2>Siblings (Same Parent Mobile: {{ student.mobile }})</h2>
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Admission No</th>
+        <th>Name</th>
+        <th>Current / Latest Class</th>
+        <th>Pending Dues</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sib in siblings %}
+      <tr>
+        <td><strong>{{ sib.student.admission_no }}</strong></td>
+        <td>{{ sib.student.name }}</td>
+        <td>
+          {% if sib.latest_enrollment %}
+            {{ sib.latest_enrollment.class_level.name }}-{{ sib.latest_enrollment.section.name }} ({{ sib.latest_enrollment.academic_year.name }})
+          {% else %}-{% endif %}
+        </td>
+        <td><strong>&#8377;{{ "{:,.2f}".format(sib.total_pending) }}</strong></td>
+        <td><a href="{{ url_for('admin_students.student_detail', student_id=sib.student.id) }}" class="btn btn-secondary">Open</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="panel">
+  <div class="panel-head">
+    <h2>Fee Summary (Calculated Dynamically)</h2>
+    <strong>Pending Balance: &#8377;{{ "{:,.2f}".format(fee_summary.total_pending) }}</strong>
+  </div>
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Fee Head</th>
+        <th>Charged</th>
+        <th>Concession</th>
+        <th>Paid</th>
+        <th>Pending</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in fee_summary['items'] %}
+      <tr>
+        <td>{{ item.description }}</td>
+        <td>&#8377;{{ "{:,.2f}".format(item.charged) }}</td>
+        <td>&#8377;{{ "{:,.2f}".format(item.concession) }}</td>
+        <td>&#8377;{{ "{:,.2f}".format(item.paid) }}</td>
+        <td><strong>&#8377;{{ "{:,.2f}".format(item.pending) }}</strong></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel">
+  <h2>Payment Receipts</h2>
+  {% if student.payments %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Receipt #</th>
+        <th>Date</th>
+        <th>Year</th>
+        <th>Mode / Ref</th>
+        <th>Amount</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in student.payments %}
+      <tr>
+        <td><strong>#{{ p.receipt_no }}</strong></td>
+        <td>{{ p.payment_date.strftime('%d-%b-%Y') }}</td>
+        <td>{{ p.academic_year.name }}</td>
+        <td>{{ p.payment_mode }}{% if p.reference_no %} ({{ p.reference_no }}){% endif %}</td>
+        <td>&#8377;{{ "{:,.2f}".format(p.total_amount) }}</td>
+        <td>
+          {% if p.is_cancelled %}
+            <span class="err" style="display:inline;">Cancelled: {{ p.cancel_reason }}</span>
+          {% else %}
+            <span class="badge-paid">Active</span>
+          {% endif %}
+        </td>
+        <td class="actions-cell">
+          <a href="{{ url_for('admin_fees.receipt_print', payment_id=p.id) }}" class="btn btn-secondary">Print</a>
+          {% if not p.is_cancelled %}
+            <a href="{{ url_for('admin_fees.receipt_cancel', payment_id=p.id) }}" class="btn btn-danger">Cancel</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No payment receipts recorded yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

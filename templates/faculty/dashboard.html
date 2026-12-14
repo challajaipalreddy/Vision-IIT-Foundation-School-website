@@ -1,0 +1,112 @@
+{% extends "faculty/base_faculty.html" %}
+{% block title %}My Class - {{ assignment.section.class_level.name }}-{{ assignment.section.name }}{% endblock %}
+
+{% block content %}
+<div class="panel-head">
+  <div>
+    <h1>Class {{ assignment.section.class_level.name }} - Section {{ assignment.section.name }}</h1>
+    <p class="muted">
+      Class Teacher: <strong>{{ teacher.name }}</strong> ({{ teacher.subject }}) •
+      Academic Year: <strong>{{ current_year.name }}</strong>
+    </p>
+  </div>
+  <div class="form-actions">
+    <a href="{{ url_for('faculty.attendance', session_slot='morning') }}" class="btn btn-primary">Morning Attendance</a>
+    <a href="{{ url_for('faculty.attendance', session_slot='afternoon') }}" class="btn btn-secondary">Afternoon Attendance</a>
+    <a href="{{ url_for('faculty.timetable') }}" class="btn btn-secondary">My Timetable</a>
+    <a href="{{ url_for('faculty.question_papers_list') }}" class="btn btn-secondary">Question Papers</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-box highlight">
+    <span class="stat-val">{{ enrollments|length }}</span>
+    <span class="stat-name">Students in My Class</span>
+  </div>
+  <a href="{{ url_for('faculty.attendance', date=today.isoformat(), session_slot='morning') }}" class="stat-box">
+    <span class="stat-val">{% if morning_marked %}{{ morning_present }}/{{ enrollments|length }}{% else %}Pending{% endif %}</span>
+    <span class="stat-name">Today Morning (1st Period)</span>
+  </a>
+  <a href="{{ url_for('faculty.attendance', date=today.isoformat(), session_slot='afternoon') }}" class="stat-box">
+    <span class="stat-val">{% if afternoon_marked %}{{ afternoon_present }}/{{ enrollments|length }}{% else %}Pending{% endif %}</span>
+    <span class="stat-name">Today Afternoon (After Lunch)</span>
+  </a>
+  <a href="{{ url_for('faculty.timetable') }}" class="stat-box">
+    <span class="stat-val">{{ today_periods_count }}</span>
+    <span class="stat-name">Today's Teaching Periods</span>
+  </a>
+</div>
+
+{% if today_absentees %}
+<section class="panel">
+  <h2>Today's Absent &amp; Late Students ({{ today.strftime('%d-%b-%Y') }})</h2>
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Student Name</th>
+        <th>Adm. No</th>
+        <th>Session</th>
+        <th>Status</th>
+        <th>Parent Mobile</th>
+        <th>Remarks</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rec in today_absentees %}
+      <tr>
+        <td><strong>{{ rec.student.name }}</strong></td>
+        <td>{{ rec.student.admission_no }}</td>
+        <td>{{ 'Morning' if rec.session_slot == 'morning' else 'Afternoon' }}</td>
+        <td>
+          {% if rec.status == 'absent' %}
+            <span class="badge-absent">Absent</span>
+          {% else %}
+            <span class="badge-warn">Late</span>
+          {% endif %}
+        </td>
+        <td><strong>{{ rec.student.mobile }}</strong></td>
+        <td>{{ rec.remarks or '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>My Class Students ({{ enrollments|length }})</h2>
+  {% if enrollments %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Roll</th>
+        <th>Photo</th>
+        <th>Adm. No</th>
+        <th>Student Name</th>
+        <th>Parents</th>
+        <th>DOB / Gender</th>
+        <th>Mobile</th>
+        <th>Address</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for enr in enrollments %}
+      {% set s = enr.student %}
+      <tr>
+        <td><strong>{{ enr.class_roll_no }}</strong></td>
+        <td><img src="{{ image_url(s.photo) }}" alt="{{ s.name }}" class="thumb-sm"></td>
+        <td>{{ s.admission_no }}</td>
+        <td><strong>{{ s.name }}</strong></td>
+        <td>F: {{ s.father_name }}<br><span class="muted">M: {{ s.mother_name }}</span></td>
+        <td>{{ s.date_of_birth.strftime('%d-%b-%Y') }}<br><span class="muted">{{ s.gender }}</span></td>
+        <td>{{ s.mobile }}</td>
+        <td>{{ s.address }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No active students enrolled in Class {{ assignment.section.class_level.name }}-{{ assignment.section.name }} yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

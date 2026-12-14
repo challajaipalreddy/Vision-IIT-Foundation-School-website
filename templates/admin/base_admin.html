@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin Panel{% endblock %} - {{ site_settings.school_name }}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/school-logo.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin-body">
+  {% if session.get('admin_id') %}
+  {% set ep = request.endpoint or '' %}
+  {% set in_teachers = ep in [
+    'admin.faculty_list', 'admin.faculty_new', 'admin.faculty_edit',
+    'admin.question_papers_list', 'admin.question_paper_headers',
+    'admin_students.class_teachers', 'admin_students.timetable',
+    'admin_students.timetable_periods_update'
+  ] %}
+  {% set in_students = ep.startswith('admin_students.') and not in_teachers %}
+  {% set in_fees = ep in [
+    'admin_fees.fees_hub', 'admin_fees.fee_setup', 'admin_fees.fee_head_new',
+    'admin_fees.transport_stop_new', 'admin_fees.student_concessions',
+    'admin_fees.collect_payment', 'admin_fees.receipt_print', 'admin_fees.receipt_cancel'
+  ] %}
+  {% set in_reports = ep in [
+    'admin_fees.report_strength', 'admin_fees.report_collection',
+    'admin_fees.report_defaulters', 'admin_fees.report_daybook'
+  ] %}
+  {% set in_website = ep in [
+    'admin.messages_list', 'admin.principal',
+    'admin.toppers_list', 'admin.topper_new', 'admin.topper_edit',
+    'admin.events_list', 'admin.event_new', 'admin.event_edit',
+    'admin.gallery', 'admin.settings'
+  ] %}
+  {% set in_system = ep in ['admin_fees.audit_logs', 'admin.change_password'] %}
+
+  <div class="admin-shell">
+    <!-- Clean 6-Item Sidebar -->
+    <aside class="admin-sidebar" aria-label="Admin Sidebar">
+      <div class="sidebar-brand">
+        <img src="{{ url_for('static', filename='images/school-logo.png') }}" alt="Logo" class="sidebar-logo">
+        <div>
+          <strong class="sidebar-title">{{ site_settings.school_name }}</strong>
+          <span class="sidebar-role">Admin Panel</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('admin.dashboard') }}" class="side-link {% if ep == 'admin.dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('admin_students.students_list') }}" class="side-link {% if in_students %}active{% endif %}">Students</a>
+        <a href="{{ url_for('admin.faculty_list') }}" class="side-link {% if in_teachers %}active{% endif %}">Teachers</a>
+        <a href="{{ url_for('admin_fees.fees_hub') }}" class="side-link {% if in_fees %}active{% endif %}">Fees</a>
+        <a href="{{ url_for('admin_fees.report_strength') }}" class="side-link {% if in_reports %}active{% endif %}">Reports</a>
+        <a href="{{ url_for('admin.messages_list') }}" class="side-link {% if in_website %}active{% endif %}">Website</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="{{ url_for('admin_fees.audit_logs') }}" class="side-link-muted {% if ep == 'admin_fees.audit_logs' %}active{% endif %}">Audit Log</a>
+        <a href="{{ url_for('admin.change_password') }}" class="side-link-muted {% if ep == 'admin.change_password' %}active{% endif %}">Change Password</a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="admin-workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="user-pill">Admin: <strong>{{ session.get('admin_username') }}</strong></span>
+        </div>
+        <div class="topbar-right">
+          <a href="{{ url_for('faculty.login') }}" target="_blank" rel="noopener noreferrer" class="topbar-link">Faculty Portal</a>
+          <a href="{{ url_for('public.index') }}" target="_blank" rel="noopener noreferrer" class="topbar-link">Public Site</a>
+          <form method="post" action="{{ url_for('admin.logout') }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+          </form>
+        </div>
+      </header>
+
+      <!-- Focused Workspace Tabs (only shown for the active section) -->
+      {% if in_students %}
+      <nav class="workspace-tabs" aria-label="Students Navigation">
+        <a href="{{ url_for('admin_students.students_list') }}" class="{% if ep in ['admin_students.students_list', 'admin_students.student_detail', 'admin_students.student_edit', 'admin_students.student_delete', 'admin_students.student_transfer_out', 'admin_students.student_re_admit'] %}active{% endif %}">All Students</a>
+        <a href="{{ url_for('admin_students.student_new') }}" class="{% if ep == 'admin_students.student_new' %}active{% endif %}">Admit</a>
+        <a href="{{ url_for('admin_students.student_import') }}" class="{% if ep == 'admin_students.student_import' %}active{% endif %}">Import CSV</a>
+        <a href="{{ url_for('admin_students.attendance_overview') }}" class="{% if ep in ['admin_students.attendance_overview', 'admin_students.attendance_section', 'admin_students.attendance_report', 'admin_students.long_absentees'] %}active{% endif %}">Attendance</a>
+        <a href="{{ url_for('admin_students.promote_class') }}" class="{% if ep == 'admin_students.promote_class' %}active{% endif %}">Promote</a>
+        <a href="{{ url_for('admin_students.academics') }}" class="{% if ep == 'admin_students.academics' %}active{% endif %}">Classes &amp; Years</a>
+      </nav>
+      {% elif in_teachers %}
+      <nav class="workspace-tabs" aria-label="Teachers Navigation">
+        <a href="{{ url_for('admin.faculty_list') }}" class="{% if ep in ['admin.faculty_list', 'admin.faculty_edit'] %}active{% endif %}">All Teachers</a>
+        <a href="{{ url_for('admin.faculty_new') }}" class="{% if ep == 'admin.faculty_new' %}active{% endif %}">Add Teacher</a>
+        <a href="{{ url_for('admin_students.class_teachers') }}" class="{% if ep == 'admin_students.class_teachers' %}active{% endif %}">Class Teachers</a>
+        <a href="{{ url_for('admin_students.timetable') }}" class="{% if ep in ['admin_students.timetable', 'admin_students.timetable_periods_update'] %}active{% endif %}">Timetable</a>
+        <a href="{{ url_for('admin.question_papers_list') }}" class="{% if ep in ['admin.question_papers_list', 'admin.question_paper_headers'] %}active{% endif %}">Question Papers</a>
+      </nav>
+      {% elif in_fees %}
+      <nav class="workspace-tabs" aria-label="Fees Navigation">
+        <a href="{{ url_for('admin_fees.fees_hub') }}" class="{% if ep in ['admin_fees.fees_hub', 'admin_fees.collect_payment', 'admin_fees.student_concessions', 'admin_fees.receipt_cancel'] %}active{% endif %}">Collect Fees &amp; Siblings</a>
+        <a href="{{ url_for('admin_fees.fee_setup') }}" class="{% if ep == 'admin_fees.fee_setup' %}active{% endif %}">Fee Setup &amp; Bus Stops</a>
+      </nav>
+      {% elif in_reports %}
+      <nav class="workspace-tabs" aria-label="Reports Navigation">
+        <a href="{{ url_for('admin_fees.report_strength') }}" class="{% if ep == 'admin_fees.report_strength' %}active{% endif %}">Strength</a>
+        <a href="{{ url_for('admin_fees.report_collection') }}" class="{% if ep == 'admin_fees.report_collection' %}active{% endif %}">Fee Collection</a>
+        <a href="{{ url_for('admin_fees.report_defaulters') }}" class="{% if ep == 'admin_fees.report_defaulters' %}active{% endif %}">Defaulters</a>
+        <a href="{{ url_for('admin_fees.report_daybook') }}" class="{% if ep == 'admin_fees.report_daybook' %}active{% endif %}">Day Book</a>
+      </nav>
+      {% elif in_website %}
+      <nav class="workspace-tabs" aria-label="Website Navigation">
+        <a href="{{ url_for('admin.messages_list') }}" class="{% if ep == 'admin.messages_list' %}active{% endif %}">Messages</a>
+        <a href="{{ url_for('admin.principal') }}" class="{% if ep == 'admin.principal' %}active{% endif %}">Principal</a>
+        <a href="{{ url_for('admin.toppers_list') }}" class="{% if ep.startswith('admin.topper') %}active{% endif %}">Toppers</a>
+        <a href="{{ url_for('admin.events_list') }}" class="{% if ep.startswith('admin.event') %}active{% endif %}">Events</a>
+        <a href="{{ url_for('admin.gallery') }}" class="{% if ep == 'admin.gallery' %}active{% endif %}">Gallery</a>
+        <a href="{{ url_for('admin.settings') }}" class="{% if ep == 'admin.settings' %}active{% endif %}">Settings</a>
+      </nav>
+      {% elif in_system %}
+      <nav class="workspace-tabs" aria-label="System Navigation">
+        <a href="{{ url_for('admin_fees.audit_logs') }}" class="{% if ep == 'admin_fees.audit_logs' %}active{% endif %}">Audit Log</a>
+        <a href="{{ url_for('admin.change_password') }}" class="{% if ep == 'admin.change_password' %}active{% endif %}">Change Password</a>
+      </nav>
+      {% endif %}
+
+      <main class="admin-main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, msg in messages %}
+              <div class="alert alert-{{ category }}" role="alert">{{ msg }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% else %}
+  <main class="admin-container admin-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="alert alert-{{ category }}" role="alert">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block login_content %}{% endblock %}
+  </main>
+  {% endif %}
+</body>
+</html>

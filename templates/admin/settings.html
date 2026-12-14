@@ -1,0 +1,147 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Site Settings{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <h1>School, Hero, About, Admissions &amp; Contact Settings</h1>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {{ form.hidden_tag() }}
+
+    <h2>School &amp; Hero</h2>
+    <div class="two-col">
+      <div class="form-group">
+        {{ form.school_name.label }}
+        {{ form.school_name() }}
+        {% for err in form.school_name.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.accent_color.label }}
+        {{ form.accent_color(placeholder="#1F3A93") }}
+        {% for err in form.accent_color.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <div class="form-group">
+      {{ form.hero_tagline.label }}
+      {{ form.hero_tagline() }}
+      {% for err in form.hero_tagline.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="form-group">
+      {{ form.hero_mascot_message.label }}
+      {{ form.hero_mascot_message() }}
+      {% for err in form.hero_mascot_message.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+
+    <h2>About Section</h2>
+    <div class="form-group">
+      {{ form.about_history.label }}
+      {{ form.about_history(rows=4) }}
+      {% for err in form.about_history.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+    <div class="two-col">
+      <div class="form-group">
+        {{ form.about_vision.label }}
+        {{ form.about_vision(rows=3) }}
+        {% for err in form.about_vision.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.about_mission.label }}
+        {{ form.about_mission(rows=3) }}
+        {% for err in form.about_mission.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <h2>Homepage Counters</h2>
+    <div class="four-col">
+      <div class="form-group">
+        {{ form.stat_years_excellence.label }}
+        {{ form.stat_years_excellence() }}
+        {% for err in form.stat_years_excellence.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.stat_teachers.label }}
+        {{ form.stat_teachers() }}
+        {% for err in form.stat_teachers.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.stat_students.label }}
+        {{ form.stat_students() }}
+        {% for err in form.stat_students.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.stat_toppers.label }}
+        {{ form.stat_toppers() }}
+        {% for err in form.stat_toppers.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <h2>Admissions &amp; Prospectus PDF</h2>
+    <div class="form-group">
+      {{ form.admissions_how_to_apply.label }}
+      {{ form.admissions_how_to_apply(rows=5) }}
+      {% for err in form.admissions_how_to_apply.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+    <div class="two-col">
+      <div class="form-group">
+        {{ form.admissions_eligibility.label }}
+        {{ form.admissions_eligibility(rows=3) }}
+        {% for err in form.admissions_eligibility.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.admissions_important_dates.label }}
+        {{ form.admissions_important_dates(rows=3) }}
+        {% for err in form.admissions_important_dates.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+    <div class="form-group">
+      {{ form.prospectus_pdf.label }}
+      {{ form.prospectus_pdf() }}
+      {% if current.get('prospectus_pdf') %}
+        <span class="muted">Current file: {{ current.get('prospectus_pdf') }}</span>
+      {% endif %}
+      {% for err in form.prospectus_pdf.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+
+    <h2>Contact &amp; Social Links</h2>
+    <div class="form-group">
+      {{ form.address.label }}
+      {{ form.address(rows=2) }}
+      {% for err in form.address.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+    <div class="two-col">
+      <div class="form-group">
+        {{ form.phone.label }}
+        {{ form.phone() }}
+        {% for err in form.phone.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.email.label }}
+        {{ form.email() }}
+        {% for err in form.email.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+    <div class="form-group">
+      {{ form.map_embed_url.label }}
+      {{ form.map_embed_url() }}
+      {% for err in form.map_embed_url.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+    <div class="three-col">
+      <div class="form-group">
+        {{ form.social_facebook.label }}
+        {{ form.social_facebook() }}
+      </div>
+      <div class="form-group">
+        {{ form.social_instagram.label }}
+        {{ form.social_instagram() }}
+      </div>
+      <div class="form-group">
+        {{ form.social_youtube.label }}
+        {{ form.social_youtube() }}
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save All Settings</button>
+  </form>
+</div>
+{% endblock %}

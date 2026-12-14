@@ -1,0 +1,80 @@
+{# Shared Monday-to-Saturday Dots Attendance Matrix #}
+{% if weekly_dots %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Weekly Dots View ({{ weekly_dots.week_label }})</h2>
+      <p class="muted">Each day shows two dots: <strong>Morning</strong> (left) &amp; <strong>Afternoon</strong> (right). Hover over any dot for details.</p>
+    </div>
+    <div class="form-actions">
+      <a href="{{ url_for(report_endpoint, section_id=selected_section.id if selected_section else None, start_date=start_date, end_date=end_date, week_of=weekly_dots.prev_week_iso) }}" class="btn btn-secondary btn-sm">&larr; Prev Week</a>
+      <a href="{{ url_for(report_endpoint, section_id=selected_section.id if selected_section else None, start_date=start_date, end_date=end_date, week_of=weekly_dots.this_week_iso) }}" class="btn btn-secondary btn-sm">This Week</a>
+      <a href="{{ url_for(report_endpoint, section_id=selected_section.id if selected_section else None, start_date=start_date, end_date=end_date, week_of=weekly_dots.next_week_iso) }}" class="btn btn-secondary btn-sm">Next Week &rarr;</a>
+    </div>
+  </div>
+
+  <div class="dots-legend">
+    <span><span class="att-dot dot-present"></span> Present</span>
+    <span><span class="att-dot dot-absent"></span> Absent</span>
+    <span><span class="att-dot dot-late"></span> Late</span>
+    <span><span class="att-dot dot-unmarked"></span> Not Marked</span>
+    <span class="muted">• Two dots per day: <strong>M</strong> (Morning) / <strong>A</strong> (Afternoon)</span>
+  </div>
+
+  {% if weekly_dots.rows %}
+  <div class="tt-scroll">
+    <table class="admin-table dots-table">
+      <thead>
+        <tr>
+          <th>Roll</th>
+          <th>Student</th>
+          {% for d in weekly_dots.week_days %}
+          <th class="dot-day-th {% if d.is_today %}tt-today-col{% endif %}">
+            <div>{{ d.short }}</div>
+            <div class="muted" style="font-weight:400; font-size:0.72rem;">{{ d.date_label }}</div>
+          </th>
+          {% endfor %}
+          <th>Absent</th>
+          <th>Week %</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in weekly_dots.rows %}
+        <tr>
+          <td><strong>{{ r.enrollment.class_roll_no }}</strong></td>
+          <td>
+            <strong>{{ r.student.name }}</strong>
+            <br><span class="muted">{{ r.student.admission_no }}</span>
+          </td>
+          {% for dc in r.days %}
+          <td class="dot-day-cell {% if dc.day.is_today %}tt-today-col{% endif %}">
+            <div class="dot-pair">
+              <span class="att-dot dot-{{ dc.morning }}" title="{{ dc.day.name }} ({{ dc.day.date_label }}) Morning: {{ dc.morning|title }}{% if dc.morning_remark %} - {{ dc.morning_remark }}{% endif %}"></span>
+              <span class="att-dot dot-{{ dc.afternoon }}" title="{{ dc.day.name }} ({{ dc.day.date_label }}) Afternoon: {{ dc.afternoon|title }}{% if dc.afternoon_remark %} - {{ dc.afternoon_remark }}{% endif %}"></span>
+            </div>
+            <div class="dot-sub-labels">M &nbsp; A</div>
+          </td>
+          {% endfor %}
+          <td>
+            {% if r.absent > 0 %}
+              <span class="badge-absent">{{ r.absent }}</span>
+            {% else %}
+              <span class="muted">0</span>
+            {% endif %}
+          </td>
+          <td>
+            <strong>{{ r.pct }}%</strong>
+            {% if r.is_low %}
+              <span class="badge-absent">Low (&lt;75%)</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">No active students enrolled in this class yet.</p>
+  {% endif %}
+</div>
+{% endif %}

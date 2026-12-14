@@ -1,0 +1,101 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Collect Fee - {{ student.admission_no }}{% endblock %}
+
+{% block content %}
+<div class="panel narrow">
+  <h1>Collect Fee Payment</h1>
+  <p class="muted">
+    <strong>{{ student.name }}</strong> ({{ student.admission_no }}) •
+    Class {{ enrollment.class_level.name }}-{{ enrollment.section.name }} ({{ enrollment.academic_year.name }}) •
+    Total Pending: <strong>&#8377;{{ "{:,.2f}".format(summary.total_pending) }}</strong>
+  </p>
+
+  {% if pending_items %}
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <input type="hidden" name="academic_year_id" value="{{ enrollment.academic_year_id }}">
+
+    <h2>Select Fee Heads to Pay</h2>
+    <table class="admin-table" style="margin-bottom: 16px;">
+      <thead>
+        <tr>
+          <th style="width: 40px;">Pay</th>
+          <th>Fee Head</th>
+          <th>Charged</th>
+          <th>Concession</th>
+          <th>Paid</th>
+          <th>Pending</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in pending_items %}
+        <tr>
+          <td>
+            <input type="checkbox" name="charge_ids" value="{{ item.charge_id }}" data-pending="{{ item.pending }}" class="head-check" checked>
+          </td>
+          <td><strong>{{ item.description }}</strong></td>
+          <td>&#8377;{{ "{:,.2f}".format(item.charged) }}</td>
+          <td>&#8377;{{ "{:,.2f}".format(item.concession) }}</td>
+          <td>&#8377;{{ "{:,.2f}".format(item.paid) }}</td>
+          <td><strong>&#8377;{{ "{:,.2f}".format(item.pending) }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="three-col">
+      <div class="form-group">
+        {{ form.total_amount.label }}
+        {{ form.total_amount(id="pay-amount-input") }}
+        {% for err in form.total_amount.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.payment_date.label }}
+        {{ form.payment_date(type="date") }}
+        {% for err in form.payment_date.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.payment_mode.label }}
+        {{ form.payment_mode() }}
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="form-group">
+        {{ form.reference_no.label }}
+        {{ form.reference_no(placeholder="Required for UPI/Card/Cheque/Bank") }}
+      </div>
+      <div class="form-group">
+        {{ form.remarks.label }}
+        {{ form.remarks(placeholder="Optional receipt note") }}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save Payment &amp; Print Receipt</button>
+      <a href="{{ url_for('admin_students.student_detail', student_id=student.id) }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+  {% else %}
+  <p class="badge-paid">All fees for {{ enrollment.academic_year.name }} are paid in full!</p>
+  <p><a href="{{ url_for('admin_students.student_detail', student_id=student.id) }}" class="btn btn-secondary">Back to Student</a></p>
+  {% endif %}
+</div>
+
+<script>
+  (function () {
+    var checks = document.querySelectorAll(".head-check");
+    var amtInput = document.getElementById("pay-amount-input");
+    if (!amtInput) return;
+    checks.forEach(function (chk) {
+      chk.addEventListener("change", function () {
+        var total = 0;
+        checks.forEach(function (c) {
+          if (c.checked) total += parseFloat(c.dataset.pending || "0") || 0;
+        });
+        amtInput.value = total.toFixed(2);
+      });
+    });
+  })();
+</script>
+{% endblock %}

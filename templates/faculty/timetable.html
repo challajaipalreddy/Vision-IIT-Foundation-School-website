@@ -1,0 +1,124 @@
+{% extends "faculty/base_faculty.html" %}
+{% block title %}My Timetable{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>My Weekly Timetable {% if current_year %}({{ current_year.name }}){% endif %}</h1>
+      <p class="muted">
+        Teacher: <strong>{{ teacher.name }}</strong> ({{ teacher.subject }}) •
+        <strong>{{ weekly_period_count }}</strong> teaching period(s) assigned this week
+        {% if assignment %} • Class Teacher of <strong>Class {{ assignment.section.class_level.name }}-{{ assignment.section.name }}</strong>{% endif %}
+      </p>
+    </div>
+    <div class="form-actions no-print">
+      <button type="button" onclick="window.print()" class="btn btn-secondary">Print Timetable</button>
+    </div>
+  </div>
+
+  {% if today_weekday < 6 %}
+  <div style="margin-bottom: 18px;">
+    <h2 style="font-size: 1rem; margin-bottom: 8px;">Today's Classes ({{ dict(weekdays).get(today_weekday) }})</h2>
+    {% if today_schedule %}
+    <div class="stat-grid">
+      {% for item in today_schedule %}
+      <div class="stat-box highlight">
+        <span class="stat-val" style="font-size: 1.05rem;">Class {{ item.entry.section.class_level.name }}-{{ item.entry.section.name }}</span>
+        <span class="stat-name">{{ item.entry.subject }}</span>
+        <span class="muted" style="font-size: 0.78rem;">{{ item.period.label }} ({{ item.period.start_time }} – {{ item.period.end_time }})</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">No periods assigned for today ({{ dict(weekdays).get(today_weekday) }}).</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <h2>Personal Teaching Schedule (Mon–Sat)</h2>
+  <div class="tt-scroll">
+    <table class="admin-table tt-grid">
+      <thead>
+        <tr>
+          <th>Period / Time</th>
+          {% for d_idx, d_name in weekdays %}
+            <th class="{% if d_idx == today_weekday %}tt-today-col{% endif %}">
+              {{ d_name }}{% if d_idx == today_weekday %} (Today){% endif %}
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in periods %}
+          {% if p.is_break %}
+          <tr class="tt-break-row">
+            <td><strong>{{ p.label }}</strong><br><span class="muted">{{ p.start_time }} – {{ p.end_time }}</span></td>
+            <td colspan="6" style="text-align:center;"><strong>{{ p.label }} ({{ p.start_time }} – {{ p.end_time }})</strong></td>
+          </tr>
+          {% else %}
+          <tr>
+            <td><strong>{{ p.label }}</strong><br><span class="muted">{{ p.start_time }} – {{ p.end_time }}</span></td>
+            {% for d_idx, d_name in weekdays %}
+            {% set entry = teacher_map.get((d_idx, p.period_no)) %}
+            <td class="tt-cell {% if d_idx == today_weekday %}tt-today-col{% endif %}">
+              {% if entry %}
+                <strong>Class {{ entry.section.class_level.name }} - {{ entry.section.name }}</strong><br>
+                <span>{{ entry.subject }}</span>
+              {% else %}
+                <span class="muted">Free</span>
+              {% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if assignment %}
+<div class="panel">
+  <h2>My Class Timetable — Class {{ assignment.section.class_level.name }} - {{ assignment.section.name }}</h2>
+  <p class="muted">Full subject &amp; teacher schedule for your assigned class.</p>
+  <div class="tt-scroll">
+    <table class="admin-table tt-grid">
+      <thead>
+        <tr>
+          <th>Period / Time</th>
+          {% for d_idx, d_name in weekdays %}
+            <th class="{% if d_idx == today_weekday %}tt-today-col{% endif %}">{{ d_name }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in periods %}
+          {% if p.is_break %}
+          <tr class="tt-break-row">
+            <td><strong>{{ p.label }}</strong><br><span class="muted">{{ p.start_time }} – {{ p.end_time }}</span></td>
+            <td colspan="6" style="text-align:center;"><strong>{{ p.label }} ({{ p.start_time }} – {{ p.end_time }})</strong></td>
+          </tr>
+          {% else %}
+          <tr>
+            <td><strong>{{ p.label }}</strong><br><span class="muted">{{ p.start_time }} – {{ p.end_time }}</span></td>
+            {% for d_idx, d_name in weekdays %}
+            {% set entry = class_map.get((d_idx, p.period_no)) %}
+            <td class="tt-cell {% if d_idx == today_weekday %}tt-today-col{% endif %}">
+              {% if entry %}
+                <strong>{{ entry.subject }}</strong><br>
+                <span class="muted">{{ entry.faculty.name if entry.faculty else 'Unassigned' }}</span>
+              {% else %}
+                <span class="muted">-</span>
+              {% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

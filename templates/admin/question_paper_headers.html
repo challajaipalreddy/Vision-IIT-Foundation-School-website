@@ -1,0 +1,71 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Question Paper Header Fields{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>Question Paper PDF Header Fields</h1>
+      <p class="muted">
+        <strong>School Name</strong>, <strong>Location</strong>, <strong>Academic Year</strong>, <strong>Subject</strong>, <strong>Class</strong>, <strong>Date</strong>, <strong>Time</strong>, and <strong>Max Marks</strong> are included automatically.
+        Use this page to add extra student or exam fields (like <em>Admission No.</em>, <em>Hall Ticket No.</em>, or <em>Marks Obtained</em>) on every generated PDF.
+      </p>
+    </div>
+    <a href="{{ url_for('admin.question_papers_list') }}" class="btn btn-secondary">Back to Question Papers</a>
+  </div>
+
+  <form method="post" class="filter-bar">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="add">
+    <label>Field Label:
+      <input type="text" name="label" placeholder="e.g., Hall Ticket No." required>
+    </label>
+    <label>Blank / Print Placeholder:
+      <input type="text" name="default_value" value="______________________" placeholder="e.g., [    / 50 ]">
+    </label>
+    <button type="submit" class="btn btn-primary">+ Add Header Field</button>
+  </form>
+
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Order</th>
+        <th>Field Label</th>
+        <th>Printed Blank / Placeholder</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in fields %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td><strong>{{ f.label }}</strong></td>
+        <td><code>{{ f.default_value }}</code></td>
+        <td>
+          {% if f.is_active %}
+            <span class="badge-paid">Active</span>
+          {% else %}
+            <span class="badge-warn">Hidden</span>
+          {% endif %}
+        </td>
+        <td class="actions-cell">
+          <form method="post" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="toggle">
+            <input type="hidden" name="field_id" value="{{ f.id }}">
+            <button type="submit" class="btn btn-secondary btn-sm">{{ 'Hide' if f.is_active else 'Show' }}</button>
+          </form>
+          <form method="post" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="field_id" value="{{ f.id }}">
+            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Remove this header field?');">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

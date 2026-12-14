@@ -1,0 +1,83 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Student Records{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>Student Records ({{ students|length }})</h1>
+      <p class="muted">Search by partial name, mobile, or admission number. View multi-year history or export CSV.</p>
+    </div>
+    <div class="form-actions">
+      <a href="{{ url_for('admin_students.student_new') }}" class="btn btn-primary">Admit New Student</a>
+      <a href="{{ url_for('admin_students.student_import') }}" class="btn btn-secondary">Import CSV</a>
+      <a href="{{ url_for('admin_students.students_list', q=q, status=status_filter, class_level_id=class_filter, export='csv') }}" class="btn btn-secondary">Export CSV</a>
+    </div>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ q }}" placeholder="Name, mobile, or VFS0001">
+    <select name="class_level_id">
+      <option value="">All Classes</option>
+      {% for c in classes %}
+        <option value="{{ c.id }}" {% if c.id == class_filter %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All Statuses</option>
+      <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+      <option value="left" {% if status_filter == 'left' %}selected{% endif %}>Left</option>
+      <option value="passed_out" {% if status_filter == 'passed_out' %}selected{% endif %}>Passed Out</option>
+    </select>
+    <button type="submit" class="btn btn-secondary">Search</button>
+    <a href="{{ url_for('admin_students.students_list') }}" class="btn btn-secondary">Reset</a>
+  </form>
+
+  {% if students %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Adm. No</th>
+        <th>Student &amp; Parents</th>
+        <th>Mobile</th>
+        <th>Status</th>
+        <th>Enrollment History Across Years</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in students %}
+      <tr>
+        <td><strong>{{ s.admission_no }}</strong></td>
+        <td>
+          <strong>{{ s.name }}</strong><br>
+          <span class="muted">F: {{ s.father_name }} • M: {{ s.mother_name }}</span>
+        </td>
+        <td>{{ s.mobile }}</td>
+        <td>
+          <span class="{% if s.status == 'active' %}badge-paid{% endif %}">{{ s.status }}</span>
+        </td>
+        <td>
+          {% for enr in s.enrollments %}
+            <div style="font-size: 0.88rem;">
+              <strong>{{ enr.academic_year.name }}</strong>:
+              Class {{ enr.class_level.name }}-{{ enr.section.name }} (Roll {{ enr.class_roll_no }})
+              • <em>{{ enr.status }}</em>
+              (Joined {{ enr.joined_on.strftime('%d-%b-%y') }}{% if enr.left_on %}, Left {{ enr.left_on.strftime('%d-%b-%y') }}{% endif %})
+            </div>
+          {% endfor %}
+        </td>
+        <td class="actions-cell">
+          <a href="{{ url_for('admin_students.student_detail', student_id=s.id) }}" class="btn btn-secondary">Open</a>
+          <a href="{{ url_for('admin_students.student_edit', student_id=s.id) }}" class="btn btn-secondary">Edit</a>
+          <a href="{{ url_for('admin_fees.collect_payment', student_id=s.id) }}" class="btn btn-primary">Pay Fee</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No matching students found.</p>
+  {% endif %}
+</div>
+{% endblock %}

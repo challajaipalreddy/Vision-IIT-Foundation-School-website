@@ -1,0 +1,61 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Import Students CSV{% endblock %}
+
+{% block content %}
+<div class="panel narrow">
+  <div class="panel-head">
+    <div>
+      <h1>Import Students from CSV ({{ current_year.name }})</h1>
+      <p class="muted">Upload a `.csv` file to admit all students at once with auto admission numbers (`VFS0001`+), section roll numbers, and class fees.</p>
+    </div>
+    <a href="{{ url_for('admin_students.student_import_template') }}" class="btn btn-secondary">Download Sample CSV</a>
+  </div>
+
+  {% if row_errors %}
+  <div class="alert alert-error">
+    <strong>Please fix these row errors and upload again (nothing was saved):</strong>
+    <ul style="margin: 8px 0 0; padding-left: 18px;">
+      {% for err in row_errors %}
+        <li>{{ err }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      {{ form.csv_file.label }}
+      {{ form.csv_file() }}
+      {% for err in form.csv_file.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Upload &amp; Import Students</button>
+      <a href="{{ url_for('admin_students.students_list') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+
+  <hr style="margin: 22px 0; border: 0; border-top: 1px solid #E5E7EB;">
+  <h2>Required &amp; Optional CSV Columns</h2>
+  <table class="admin-table">
+    <thead>
+      <tr><th>Column</th><th>Required?</th><th>Example</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>name</code></td><td>Yes</td><td>Aarav Reddy</td></tr>
+      <tr><td><code>father_name</code></td><td>Yes</td><td>Srinivas Reddy</td></tr>
+      <tr><td><code>mother_name</code></td><td>Yes</td><td>Padma Reddy</td></tr>
+      <tr><td><code>date_of_birth</code></td><td>Yes</td><td>2014-06-18 or 18-06-2014</td></tr>
+      <tr><td><code>gender</code></td><td>Yes</td><td>Male, Female, or Other</td></tr>
+      <tr><td><code>mobile</code></td><td>Yes</td><td>9876543210 (10 digits)</td></tr>
+      <tr><td><code>address</code></td><td>Yes</td><td>Raghuram Nagar, Sattenapalle</td></tr>
+      <tr><td><code>class</code></td><td>Yes</td><td>LKG, UKG, or 1 to 10</td></tr>
+      <tr><td><code>section</code></td><td>Yes</td><td>A, B, or C</td></tr>
+      <tr><td><code>joined_on</code></td><td>Optional (defaults to today)</td><td>2026-06-12</td></tr>
+      <tr><td><code>transport_stop</code></td><td>Optional (exact bus stop name)</td><td>Sattenapalle Town</td></tr>
+      <tr><td><code>admission_no</code></td><td>Optional (blank = auto VFS0001+)</td><td>VFS0001</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

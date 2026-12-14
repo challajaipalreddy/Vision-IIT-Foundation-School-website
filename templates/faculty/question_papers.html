@@ -1,0 +1,64 @@
+{% extends "faculty/base_faculty.html" %}
+{% block title %}Question Papers{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>My Question Papers</h1>
+      <p class="muted">Create question papers on your phone or laptop by typing manually or uploading/pasting a paper to auto-extract sections and marks.</p>
+    </div>
+    <div class="form-actions">
+      <a href="{{ url_for('faculty.question_paper_new') }}" class="btn btn-primary">+ Create / Upload Question Paper</a>
+    </div>
+  </div>
+
+  {% if papers %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Exam &amp; Subject</th>
+        <th>Class</th>
+        <th>Sections / Marks</th>
+        <th>Mode</th>
+        <th>Updated</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in papers %}
+      <tr>
+        <td>
+          <strong>{{ p.exam_title }}</strong><br>
+          <span class="muted">{{ p.subject }}</span>
+        </td>
+        <td>Class {{ p.class_name }}{% if p.section_name %} - {{ p.section_name }}{% endif %}</td>
+        <td>
+          <strong>{{ p.max_marks }} Marks</strong><br>
+          <span class="muted">{{ p.sections|length }} section(s)</span>
+        </td>
+        <td>
+          {% if p.source_mode == 'upload' %}
+            <span class="badge-paid">Extracted</span>
+          {% else %}
+            <span class="badge-warn">Manual</span>
+          {% endif %}
+        </td>
+        <td>{{ p.updated_at.strftime('%d-%b-%Y') }}</td>
+        <td class="actions-cell">
+          <a href="{{ url_for('faculty.question_paper_pdf', paper_id=p.id) }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Download PDF</a>
+          <a href="{{ url_for('faculty.question_paper_edit', paper_id=p.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+          <form method="post" action="{{ url_for('faculty.question_paper_delete', paper_id=p.id) }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this question paper?');">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">You have not created any question papers yet. Tap <strong>+ Create / Upload Question Paper</strong> to start.</p>
+  {% endif %}
+</div>
+{% endblock %}

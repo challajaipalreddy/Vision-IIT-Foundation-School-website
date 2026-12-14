@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fee Receipt #{{ payment.receipt_no }} - {{ site_settings.school_name }}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/school-logo.png') }}">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #FFFFFF;
+      color: #1E293B;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .toolbar {
+      max-width: 820px;
+      margin: 0 auto 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-block;
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #1E293B;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: {{ site_settings.accent_color }};
+      border-color: {{ site_settings.accent_color }};
+      color: #FFFFFF;
+    }
+    .receipt-sheet {
+      max-width: 820px;
+      margin: 0 auto 22px;
+      background: #FFFFFF;
+      border: 2px solid {{ site_settings.accent_color }};
+      border-radius: 10px;
+      padding: 20px 24px;
+      position: relative;
+    }
+    .cancelled-banner {
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FCA5A5;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .copy-label {
+      text-align: right;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+    .receipt-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 2px solid {{ site_settings.accent_color }};
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .receipt-logo { width: 68px; height: 68px; object-fit: contain; flex-shrink: 0; }
+    .school-title { margin: 0; font-size: 20px; color: {{ site_settings.accent_color }}; }
+    .school-sub { margin: 2px 0; color: #475569; font-size: 12px; }
+    .receipt-banner {
+      text-align: center;
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: {{ site_settings.accent_color }};
+      margin-bottom: 12px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px 20px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed #E2E8F0;
+      padding: 2px 0;
+    }
+    .meta-label { color: #475569; font-weight: 600; }
+    h3.sub-head {
+      margin: 12px 0 6px;
+      font-size: 13.5px;
+      color: {{ site_settings.accent_color }};
+    }
+    table.fee-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+    }
+    table.fee-table th,
+    table.fee-table td {
+      border: 1px solid #CBD5E1;
+      padding: 6px 9px;
+      text-align: left;
+    }
+    table.fee-table th { background: #F8FAFC; color: {{ site_settings.accent_color }}; }
+    table.fee-table .amt { text-align: right; font-variant-numeric: tabular-nums; width: 135px; }
+    table.fee-table tr.total-row td {
+      background: #F0F5FF;
+      font-weight: 700;
+      color: {{ site_settings.accent_color }};
+    }
+    .words-box { margin-bottom: 12px; font-size: 12.5px; }
+    .sig-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 24px;
+      font-size: 12px;
+      color: #475569;
+    }
+    .sig-line {
+      border-top: 1px solid #64748B;
+      padding-top: 4px;
+      min-width: 185px;
+      text-align: center;
+    }
+    .cut-divider {
+      max-width: 820px;
+      margin: 12px auto;
+      border-top: 2px dashed #94A3B8;
+      text-align: center;
+      font-size: 11px;
+      color: #64748B;
+      line-height: 0.1;
+    }
+    .cut-divider span { background: #FFFFFF; padding: 0 10px; }
+    @media print {
+      body { padding: 0; }
+      .toolbar { display: none; }
+      .receipt-sheet { margin-bottom: 10px; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="{{ back_url }}" class="btn">&larr; Back</a>
+    <div class="toolbar-actions">
+      <a href="{{ print_base_url }}" class="btn {% if copies == 1 %}btn-primary{% endif %}">1 Copy</a>
+      <a href="{{ print_base_url }}?copies=2" class="btn {% if copies == 2 %}btn-primary{% endif %}">2 Copies (Parent + Office)</a>
+      <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </div>
+
+  {% set copy_names = ['Parent Copy', 'Office Copy'] if copies == 2 else ['Official Receipt'] %}
+  {% for copy_title in copy_names %}
+    {% if not loop.first %}
+      <div class="cut-divider"><span>Cut Here</span></div>
+    {% endif %}
+    <section class="receipt-sheet">
+      <div class="copy-label">{{ copy_title }}</div>
+
+      {% if payment.is_cancelled %}
+      <div class="cancelled-banner">
+        CANCELLED RECEIPT — Reason: {{ payment.cancel_reason }}
+      </div>
+      {% endif %}
+
+      <header class="receipt-header">
+        <img src="{{ url_for('static', filename='images/school-logo.png') }}" alt="{{ site_settings.school_name }} Logo" class="receipt-logo">
+        <div>
+          <h1 class="school-title">{{ site_settings.school_name }}</h1>
+          <p class="school-sub">{{ site_settings.address }}</p>
+          <p class="school-sub">Phone: {{ site_settings.phone }} &bull; Email: {{ site_settings.email }} &bull; UDISE: 28171590981</p>
+        </div>
+      </header>
+
+      <div class="receipt-banner">OFFICIAL FEE RECEIPT</div>
+
+      <div class="meta-grid">
+        <div class="meta-row"><span class="meta-label">Receipt No:</span><strong>#{{ payment.receipt_no }}</strong></div>
+        <div class="meta-row"><span class="meta-label">Payment Date:</span><span>{{ payment.payment_date.strftime('%d-%b-%Y') }}</span></div>
+        <div class="meta-row"><span class="meta-label">Student Name:</span><strong>{{ student.name }}</strong></div>
+        <div class="meta-row"><span class="meta-label">Admission No:</span><strong>{{ student.admission_no }}</strong></div>
+        <div class="meta-row"><span class="meta-label">Class &amp; Section:</span><span>{{ enrollment.class_level.name }} - {{ enrollment.section.name }} (Roll {{ enrollment.class_roll_no }})</span></div>
+        <div class="meta-row"><span class="meta-label">Academic Year:</span><span>{{ payment.academic_year.name }}</span></div>
+        <div class="meta-row"><span class="meta-label">Parent Name:</span><span>{{ student.father_name }} / {{ student.mother_name }}</span></div>
+        <div class="meta-row"><span class="meta-label">Mobile:</span><span>{{ student.mobile }}</span></div>
+        <div class="meta-row">
+          <span class="meta-label">Payment Mode:</span>
+          <span>{{ payment.payment_mode }}{% if payment.reference_no %} (Ref: {{ payment.reference_no }}){% endif %}</span>
+        </div>
+        <div class="meta-row"><span class="meta-label">Received By:</span><span>{{ payment.received_by }}</span></div>
+      </div>
+
+      <h3 class="sub-head">Items Paid in This Receipt</h3>
+      <table class="fee-table">
+        <thead>
+          <tr>
+            <th style="width: 50px;">S.No</th>
+            <th>Fee Head</th>
+            <th class="amt">Amount Paid (INR)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for alloc in payment.allocations %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ alloc.charge.description }}</td>
+            <td class="amt">&#8377;{{ "{:,.2f}".format(alloc.amount) }}</td>
+          </tr>
+          {% endfor %}
+          <tr class="total-row">
+            <td colspan="2">TOTAL PAID</td>
+            <td class="amt">&#8377;{{ "{:,.2f}".format(payment.total_amount) }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="words-box">
+        <strong>Amount in Words:</strong> {{ amount_words }}
+        {% if payment.remarks %}<br><strong>Remarks:</strong> {{ payment.remarks }}{% endif %}
+      </div>
+
+      <h3 class="sub-head">Pending Balance Summary ({{ payment.academic_year.name }})</h3>
+      <table class="fee-table">
+        <thead>
+          <tr>
+            <th>Fee Head</th>
+            <th class="amt">Charged</th>
+            <th class="amt">Concession</th>
+            <th class="amt">Total Paid</th>
+            <th class="amt">Pending</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in summary['items'] %}
+          <tr>
+            <td>{{ item.description }}</td>
+            <td class="amt">&#8377;{{ "{:,.2f}".format(item.charged) }}</td>
+            <td class="amt">&#8377;{{ "{:,.2f}".format(item.concession) }}</td>
+            <td class="amt">&#8377;{{ "{:,.2f}".format(item.paid) }}</td>
+            <td class="amt"><strong>&#8377;{{ "{:,.2f}".format(item.pending) }}</strong></td>
+          </tr>
+          {% endfor %}
+          <tr class="total-row">
+            <td colspan="4">TOTAL PENDING BALANCE</td>
+            <td class="amt">&#8377;{{ "{:,.2f}".format(summary.total_pending) }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sig-row">
+        <div class="sig-line">Parent / Student Signature</div>
+        <div class="sig-line">Authorized Signatory / School Stamp</div>
+      </div>
+    </section>
+  {% endfor %}
+</body>
+</html>

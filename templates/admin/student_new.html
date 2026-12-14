@@ -1,0 +1,127 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Admit Student{% endblock %}
+
+{% block content %}
+<div class="panel narrow">
+  <h1>Admit New Student ({{ current_year.name }})</h1>
+  <p class="muted">
+    Auto Admission No: <strong>{{ next_adm_no }}</strong> •
+    Auto Section Roll No: <strong id="roll-preview">{{ next_roll }}</strong>
+  </p>
+
+  {% if possible_duplicates %}
+  <div class="alert alert-error">
+    <strong>Possible existing record found, re-admit instead?</strong>
+    <ul style="margin: 8px 0 0; padding-left: 18px;">
+      {% for dup in possible_duplicates %}
+      <li style="margin-bottom: 6px;">
+        <strong>{{ dup.admission_no }}</strong> — {{ dup.name }} (Father: {{ dup.father_name }}, Mobile: {{ dup.mobile }}, Status: {{ dup.status }})
+        <a href="{{ url_for('admin_students.student_re_admit', student_id=dup.id) }}" class="btn btn-secondary" style="margin-left: 8px;">Re-admit Instead</a>
+        <a href="{{ url_for('admin_students.student_detail', student_id=dup.id) }}" class="btn btn-secondary">View Record</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      {{ form.name.label }}
+      {{ form.name() }}
+      {% for err in form.name.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="two-col">
+      <div class="form-group">
+        {{ form.father_name.label }}
+        {{ form.father_name() }}
+        {% for err in form.father_name.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.mother_name.label }}
+        {{ form.mother_name() }}
+        {% for err in form.mother_name.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <div class="three-col">
+      <div class="form-group">
+        {{ form.date_of_birth.label }}
+        {{ form.date_of_birth(type="date") }}
+        {% for err in form.date_of_birth.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.gender.label }}
+        {{ form.gender() }}
+      </div>
+      <div class="form-group">
+        {{ form.mobile.label }}
+        {{ form.mobile(placeholder="10-digit mobile") }}
+        {% for err in form.mobile.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <div class="form-group">
+      {{ form.address.label }}
+      {{ form.address(rows=2) }}
+      {% for err in form.address.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="three-col">
+      <div class="form-group">
+        {{ form.class_level_id.label }}
+        {{ form.class_level_id(id="class-select") }}
+      </div>
+      <div class="form-group">
+        {{ form.section_id.label }}
+        {{ form.section_id(id="section-select") }}
+      </div>
+      <div class="form-group">
+        {{ form.joined_on.label }}
+        {{ form.joined_on(type="date") }}
+        {% for err in form.joined_on.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="form-group">
+        <div class="form-check">
+          {{ form.use_bus() }} {{ form.use_bus.label }}
+        </div>
+        {{ form.transport_stop_id() }}
+      </div>
+      <div class="form-group">
+        {{ form.photo.label }}
+        {{ form.photo() }}
+        {% for err in form.photo.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+
+    {% if possible_duplicates %}
+    <div class="form-check">
+      {{ form.confirm_duplicate() }} {{ form.confirm_duplicate.label }}
+    </div>
+    {% endif %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Admit Student</button>
+      <a href="{{ url_for('admin_students.students_list') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  (function () {
+    var secSelect = document.getElementById("section-select");
+    var rollEl = document.getElementById("roll-preview");
+    if (secSelect && rollEl) {
+      secSelect.addEventListener("change", function () {
+        fetch("{{ url_for('admin_students.next_roll_preview') }}?section_id=" + encodeURIComponent(secSelect.value))
+          .then(function (r) { return r.json(); })
+          .then(function (d) { rollEl.textContent = d.roll_no; });
+      });
+    }
+  })();
+</script>
+{% endblock %}

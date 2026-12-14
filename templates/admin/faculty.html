@@ -1,0 +1,123 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Teachers{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>Teachers &amp; Faculty ({% if current_year %}{{ current_year.name }}{% else %}All{% endif %})</h1>
+      <p class="muted">
+        Manage every teacher's profile, portal login (10-digit mobile + password), Class Teacher role, and weekly Timetable.
+      </p>
+    </div>
+    <div class="form-actions">
+      <form method="post" action="{{ url_for('admin.faculty_generate_all_logins') }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-secondary">Generate Unset Logins</button>
+      </form>
+      <a href="{{ url_for('admin_students.class_teachers') }}" class="btn btn-secondary">Class Teachers</a>
+      <a href="{{ url_for('admin_students.timetable') }}" class="btn btn-secondary">Timetable</a>
+      <a href="{{ url_for('admin.faculty_new') }}" class="btn btn-primary">Add Teacher</a>
+    </div>
+  </div>
+
+  {% if generated_creds %}
+  <div class="alert alert-success" style="margin-bottom: 18px;">
+    <strong>New Teacher Portal Credentials (Save or share now — passwords are hashed and cannot be viewed again):</strong>
+    <table class="admin-table" style="margin-top: 10px; background: #FFFFFF;">
+      <thead>
+        <tr>
+          <th>Teacher</th>
+          <th>Subject</th>
+          <th>Portal URL</th>
+          <th>Username (Mobile)</th>
+          <th>Temporary Password</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in generated_creds %}
+        <tr>
+          <td><strong>{{ c.name }}</strong></td>
+          <td>{{ c.subject }}</td>
+          <td><code>/faculty</code></td>
+          <td><strong>{{ c.username }}</strong></td>
+          <td><code>{{ c.password }}</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if members %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Photo</th>
+        <th>Teacher &amp; Subject</th>
+        <th>Grade Group</th>
+        <th>Class Teacher Of</th>
+        <th>Timetable</th>
+        <th>Mobile &amp; Login</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in members %}
+      {% set ct = class_assignments.get(m.id) %}
+      {% set p_cnt = period_counts.get(m.id, 0) %}
+      <tr>
+        <td><img src="{{ image_url(m.photo) }}" alt="{{ m.name }}" class="thumb-sm"></td>
+        <td>
+          <strong>{{ m.name }}</strong><br>
+          <span class="muted">{{ m.subject }} • {{ m.years_experience }} yrs exp</span>
+        </td>
+        <td>
+          {% if m.teaching_level == 'higher' %}
+            Grades 7–10
+          {% elif m.teaching_level == 'primary' %}
+            Grades 1–6
+          {% else %}
+            LKG / UKG / Other
+          {% endif %}
+        </td>
+        <td>
+          {% if ct %}
+            <span class="badge-paid">Class {{ ct.section.class_level.name }} - {{ ct.section.name }}</span>
+          {% else %}
+            <span class="muted">Subject Teacher</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{{ url_for('admin_students.timetable', view='teacher', faculty_id=m.id) }}" class="btn btn-secondary btn-sm">
+            {{ p_cnt }} period(s)/wk
+          </a>
+        </td>
+        <td>
+          <strong>{{ m.mobile or 'Not set' }}</strong><br>
+          {% if m.password_hash %}
+            <span class="badge-paid">Login Active</span>
+          {% else %}
+            <span class="badge-warn">No Password</span>
+          {% endif %}
+        </td>
+        <td class="actions-cell">
+          <form method="post" action="{{ url_for('admin.faculty_reset_login', faculty_id=m.id) }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-secondary btn-sm">Reset Login</button>
+          </form>
+          <a href="{{ url_for('admin.faculty_edit', faculty_id=m.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+          <form method="post" action="{{ url_for('admin.faculty_delete', faculty_id=m.id) }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this teacher?');">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No teachers added yet. Click <strong>Add Teacher</strong> to create one.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Question Papers{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>Teacher Question Papers</h1>
+      <p class="muted">View &amp; download printable PDFs submitted by teachers, or customize extra header fields (Student Name, Roll No., etc.).</p>
+    </div>
+    <div class="form-actions">
+      <a href="{{ url_for('admin.question_paper_headers') }}" class="btn btn-primary">Add / Manage Header Fields ({{ active_header_count }})</a>
+    </div>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <label>Teacher:
+      <select name="faculty_id" onchange="this.form.submit()">
+        <option value="0" {% if not selected_faculty_id %}selected{% endif %}>All Teachers</option>
+        {% for t in teachers %}
+          <option value="{{ t.id }}" {% if selected_faculty_id == t.id %}selected{% endif %}>{{ t.name }} ({{ t.subject }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+  </form>
+
+  {% if papers %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Exam &amp; Subject</th>
+        <th>Teacher</th>
+        <th>Class</th>
+        <th>Marks</th>
+        <th>Source</th>
+        <th>Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in papers %}
+      <tr>
+        <td>
+          <strong>{{ p.exam_title }}</strong><br>
+          <span class="muted">{{ p.subject }}</span>
+        </td>
+        <td>{{ p.faculty.name if p.faculty else 'Office' }}</td>
+        <td>Class {{ p.class_name }}{% if p.section_name %} - {{ p.section_name }}{% endif %}</td>
+        <td><strong>{{ p.max_marks }} Marks</strong></td>
+        <td>
+          {% if p.source_mode == 'upload' %}
+            <span class="badge-paid">Extracted</span>
+          {% else %}
+            <span class="badge-warn">Manual</span>
+          {% endif %}
+        </td>
+        <td>{{ p.updated_at.strftime('%d-%b-%Y') }}</td>
+        <td class="actions-cell">
+          <a href="{{ url_for('admin.question_paper_pdf', paper_id=p.id) }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Download PDF</a>
+          <form method="post" action="{{ url_for('admin.question_paper_delete', paper_id=p.id) }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this question paper?');">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No question papers created by teachers yet. Teachers can create or upload papers from <strong>/faculty</strong>.</p>
+  {% endif %}
+</div>
+{% endblock %}

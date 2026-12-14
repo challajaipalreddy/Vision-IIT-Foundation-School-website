@@ -1,0 +1,41 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Manage Principal{% endblock %}
+
+{% block content %}
+<div class="panel narrow">
+  <h1>Manage Principal</h1>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      {{ form.name.label }}
+      {{ form.name() }}
+      {% for err in form.name.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="form-group">
+      {{ form.message.label }}
+      {{ form.message(rows=5) }}
+      {% for err in form.message.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="form-group">
+      <label>Current Photo</label>
+      <img src="{{ image_url(record.photo) }}" alt="Principal preview" class="thumb-lg">
+    </div>
+
+    <div class="form-group">
+      {{ form.photo.label }}
+      {{ form.photo() }}
+      {% for err in form.photo.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+
+    {% if record.photo %}
+    <div class="form-check">
+      {{ form.remove_photo() }} {{ form.remove_photo.label }}
+    </div>
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary">Save Principal</button>
+  </form>
+</div>
+{% endblock %}

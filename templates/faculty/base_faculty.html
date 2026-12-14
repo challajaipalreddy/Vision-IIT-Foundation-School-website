@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Faculty Portal{% endblock %} - {{ site_settings.school_name }}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/school-logo.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin-body">
+  {% if session.get('faculty_id') %}
+  {% set ep = request.endpoint or '' %}
+  <header class="admin-header no-print">
+    <div class="admin-container header-row">
+      <div class="header-brand">
+        <strong>{{ site_settings.school_name }}</strong>
+        <span class="badge">Faculty Portal{% if session.get('faculty_name') %} • {{ session.get('faculty_name') }}{% endif %}</span>
+      </div>
+      <nav class="admin-nav" aria-label="Faculty Navigation">
+        {% if assignment %}
+          <a href="{{ url_for('faculty.dashboard') }}" class="nav-tab {% if ep == 'faculty.dashboard' %}active{% endif %}">My Class Students</a>
+          <a href="{{ url_for('faculty.attendance') }}" class="nav-tab {% if ep == 'faculty.attendance' %}active{% endif %}">Take Attendance</a>
+          <a href="{{ url_for('faculty.attendance_report') }}" class="nav-tab {% if ep == 'faculty.attendance_report' %}active{% endif %}">Attendance Report</a>
+        {% endif %}
+        <a href="{{ url_for('faculty.timetable') }}" class="nav-tab {% if ep == 'faculty.timetable' %}active{% endif %}">My Timetable</a>
+        <a href="{{ url_for('faculty.question_papers_list') }}" class="nav-tab {% if ep.startswith('faculty.question_paper') %}active{% endif %}">Question Papers</a>
+        <a href="{{ url_for('faculty.change_password') }}" class="nav-tab {% if ep == 'faculty.change_password' %}active{% endif %}">Change Password</a>
+        <span class="nav-sep" aria-hidden="true">|</span>
+        <form method="post" action="{{ url_for('faculty.logout') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn-link">Logout</button>
+        </form>
+      </nav>
+    </div>
+  </header>
+  {% endif %}
+
+  <main class="admin-container admin-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="alert alert-{{ category }} no-print" role="alert">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

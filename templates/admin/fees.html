@@ -1,0 +1,162 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Fees Management{% endblock %}
+
+{% block content %}
+<div class="panel-head">
+  <div>
+    <h1>Fees Management</h1>
+    <p class="muted">Collect fees, grant concessions, inspect sibling totals, and print or cancel receipts.</p>
+  </div>
+  <div class="form-actions">
+    <a href="{{ url_for('admin_fees.fee_setup') }}" class="btn btn-secondary">Fee Setup</a>
+    <a href="{{ url_for('admin_fees.fees_hub', academic_year_id=year_id, class_level_id=class_id, q=q, export='csv') }}" class="btn btn-secondary">Export CSV</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-box">
+    <span class="stat-val">&#8377;{{ "{:,.2f}".format(totals.charged) }}</span>
+    <span class="stat-name">Total Charged</span>
+  </div>
+  <div class="stat-box highlight">
+    <span class="stat-val">&#8377;{{ "{:,.2f}".format(totals.paid) }}</span>
+    <span class="stat-name">Collected (Active)</span>
+  </div>
+  <div class="stat-box">
+    <span class="stat-val">&#8377;{{ "{:,.2f}".format(totals.pending) }}</span>
+    <span class="stat-name">Total Pending</span>
+  </div>
+</div>
+
+<section class="panel">
+  <h2>Parent / Sibling Lookup (By Mobile)</h2>
+  <form method="get" class="filter-bar">
+    <input type="hidden" name="academic_year_id" value="{{ year_id or '' }}">
+    <input type="text" name="parent_mobile" value="{{ parent_mobile }}" placeholder="Enter 10-digit parent mobile">
+    <button type="submit" class="btn btn-primary">Find Siblings &amp; Combined Dues</button>
+  </form>
+
+  {% if parent_mobile %}
+    {% if sibling_results %}
+      <p><strong>Combined Pending Dues for {{ parent_mobile }}: &#8377;{{ "{:,.2f}".format(sibling_total_due) }}</strong></p>
+      <table class="admin-table">
+        <thead>
+          <tr><th>Adm. No</th><th>Child Name</th><th>Class</th><th>Pending Due</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for sib in sibling_results %}
+          <tr>
+            <td><strong>{{ sib.student.admission_no }}</strong></td>
+            <td>{{ sib.student.name }}</td>
+            <td>
+              {% if sib.enrollment %}{{ sib.enrollment.class_level.name }}-{{ sib.enrollment.section.name }}{% else %}-{% endif %}
+            </td>
+            <td><strong>&#8377;{{ "{:,.2f}".format(sib.summary.total_pending) }}</strong></td>
+            <td class="actions-cell">
+              <a href="{{ url_for('admin_fees.collect_payment', student_id=sib.student.id) }}" class="btn btn-primary">Collect</a>
+              <a href="{{ url_for('admin_students.student_detail', student_id=sib.student.id) }}" class="btn btn-secondary">Profile</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No students found with mobile {{ parent_mobile }}.</p>
+    {% endif %}
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Student Fee Ledger ({{ ledger_rows|length }})</h2>
+  <form method="get" class="filter-bar">
+    <select name="academic_year_id">
+      {% for y in years %}
+        <option value="{{ y.id }}" {% if y.id == year_id %}selected{% endif %}>{{ y.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="class_level_id">
+      <option value="">All Classes</option>
+      {% for c in classes %}
+        <option value="{{ c.id }}" {% if c.id == class_id %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <input type="text" name="q" value="{{ q }}" placeholder="Name, Admission No, or Mobile">
+    <button type="submit" class="btn btn-secondary">Filter</button>
+    <a href="{{ url_for('admin_fees.fees_hub') }}" class="btn btn-secondary">Reset</a>
+  </form>
+
+  {% if ledger_rows %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Adm. No</th>
+        <th>Student</th>
+        <th>Class &amp; Roll</th>
+        <th>Charged</th>
+        <th>Concession</th>
+        <th>Paid</th>
+        <th>Pending</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in ledger_rows %}
+      <tr>
+        <td><strong>{{ r.student.admission_no }}</strong></td>
+        <td>{{ r.student.name }}<br><span class="muted">{{ r.student.mobile }}</span></td>
+        <td>{{ r.enrollment.class_level.name }}-{{ r.enrollment.section.name }} (Roll {{ r.enrollment.class_roll_no }})</td>
+        <td>&#8377;{{ "{:,.2f}".format(r.summary.total_charged) }}</td>
+        <td>&#8377;{{ "{:,.2f}".format(r.summary.total_concession) }}</td>
+        <td>&#8377;{{ "{:,.2f}".format(r.summary.total_paid) }}</td>
+        <td>
+          {% if r.summary.total_pending <= 0 %}
+            <span class="badge-paid">Cleared</span>
+          {% else %}
+            <strong class="text-due">&#8377;{{ "{:,.2f}".format(r.summary.total_pending) }}</strong>
+          {% endif %}
+        </td>
+        <td class="actions-cell">
+          <a href="{{ url_for('admin_fees.collect_payment', student_id=r.student.id, academic_year_id=r.enrollment.academic_year_id) }}" class="btn btn-primary">Collect</a>
+          <a href="{{ url_for('admin_fees.student_concessions', student_id=r.student.id) }}" class="btn btn-secondary">Concession</a>
+          <a href="{{ url_for('admin_students.student_detail', student_id=r.student.id) }}" class="btn btn-secondary">History</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No student fee records match this filter.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Recent Receipts</h2>
+  {% if recent_payments %}
+  <table class="admin-table">
+    <thead>
+      <tr><th>Receipt #</th><th>Date</th><th>Student</th><th>Mode</th><th>Amount</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for p in recent_payments %}
+      <tr>
+        <td><strong>#{{ p.receipt_no }}</strong></td>
+        <td>{{ p.payment_date.strftime('%d-%b-%Y') }}</td>
+        <td>{{ p.student.name }} ({{ p.student.admission_no }})</td>
+        <td>{{ p.payment_mode }}{% if p.reference_no %} • {{ p.reference_no }}{% endif %}</td>
+        <td>&#8377;{{ "{:,.2f}".format(p.total_amount) }}</td>
+        <td>{% if p.is_cancelled %}<span class="err" style="display:inline;">Cancelled</span>{% else %}<span class="badge-paid">Active</span>{% endif %}</td>
+        <td class="actions-cell">
+          <a href="{{ url_for('admin_fees.receipt_print', payment_id=p.id) }}" class="btn btn-secondary">Print</a>
+          {% if not p.is_cancelled %}
+            <a href="{{ url_for('admin_fees.receipt_cancel', payment_id=p.id) }}" class="btn btn-danger">Cancel</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No receipts recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Daily Attendance Overview{% endblock %}
+
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-box highlight">
+    <span class="stat-val">{{ total_active_students }}</span>
+    <span class="stat-name">Active Students</span>
+  </div>
+  <div class="stat-box">
+    <span class="stat-val">{{ morning_marked_sections }} / {{ overview_rows|length }}</span>
+    <span class="stat-name">Morning Marked</span>
+  </div>
+  <div class="stat-box">
+    <span class="stat-val">{{ afternoon_marked_sections }} / {{ overview_rows|length }}</span>
+    <span class="stat-name">Afternoon Marked</span>
+  </div>
+  <div class="stat-box">
+    <span class="stat-val text-due">{{ absent_session_count }}</span>
+    <span class="stat-name">Absent Marks ({{ chosen_date }})</span>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>Daily Attendance Overview ({{ chosen_date }})</h1>
+      <p class="muted">Morning (1st Period) and Afternoon (After Lunch) attendance across all active classes. Click <strong>Mark / Edit</strong> to update any section.</p>
+    </div>
+    <div class="form-actions">
+      <a href="{{ url_for('admin_students.long_absentees', class_id=selected_class_id or '', section_id=selected_section_id or '') }}" class="btn btn-primary">Long Absentees Tracker</a>
+      <a href="{{ url_for('admin_students.attendance_report', section_id=selected_section_id or '') }}" class="btn btn-secondary">Weekly Dots &amp; % Report</a>
+      <a href="{{ url_for('admin_students.attendance_overview', date=chosen_date, class_id=selected_class_id or '', section_id=selected_section_id or '', export='csv') }}" class="btn btn-secondary">Export Summary CSV</a>
+    </div>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <label>Class:
+      <select name="class_id" onchange="this.form.submit()">
+        <option value="0" {% if not selected_class_id %}selected{% endif %}>All Classes</option>
+        {% for c in classes %}
+          <option value="{{ c.id }}" {% if selected_class_id == c.id %}selected{% endif %}>Class {{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Section:
+      <select name="section_id" onchange="this.form.submit()">
+        <option value="0" {% if not selected_section_id %}selected{% endif %}>All Sections</option>
+        {% for sec in dropdown_sections %}
+          <option value="{{ sec.id }}" {% if selected_section_id == sec.id %}selected{% endif %}>Class {{ sec.class_level.name }} - {{ sec.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Date:
+      <input type="date" name="date" value="{{ chosen_date }}">
+    </label>
+    <button type="submit" class="btn btn-primary btn-sm">Load</button>
+    {% if selected_class_id or selected_section_id %}
+      <a href="{{ url_for('admin_students.attendance_overview', date=chosen_date) }}" class="btn btn-secondary btn-sm">Reset</a>
+    {% endif %}
+  </form>
+
+  {% if overview_rows %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Class &amp; Section</th>
+        <th>Class Teacher</th>
+        <th>Students</th>
+        <th>Morning (1st Period)</th>
+        <th>Afternoon (After Lunch)</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in overview_rows %}
+      <tr>
+        <td><strong>Class {{ r.section.class_level.name }} - {{ r.section.name }}</strong></td>
+        <td>{{ r.teacher }}</td>
+        <td>{{ r.total }}</td>
+        <td>
+          {% if r.m_marked %}
+            <span class="badge-paid">Marked</span>
+            <span>P: {{ r.m_present }} | A: {{ r.m_absent }} | L: {{ r.m_late }}</span>
+          {% else %}
+            <span class="badge-warn">Pending</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if r.a_marked %}
+            <span class="badge-paid">Marked</span>
+            <span>P: {{ r.a_present }} | A: {{ r.a_absent }} | L: {{ r.a_late }}</span>
+          {% else %}
+            <span class="badge-warn">Pending</span>
+          {% endif %}
+        </td>
+        <td class="actions-cell">
+          <a href="{{ url_for('admin_students.attendance_section', section_id=r.section.id, date=chosen_date, session_slot='morning') }}" class="btn btn-secondary btn-sm">Morning</a>
+          <a href="{{ url_for('admin_students.attendance_section', section_id=r.section.id, date=chosen_date, session_slot='afternoon') }}" class="btn btn-secondary btn-sm">Afternoon</a>
+          <a href="{{ url_for('admin_students.attendance_report', section_id=r.section.id) }}" class="btn btn-secondary btn-sm">% Report</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No active student enrollments for this academic year yet.</p>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Absent &amp; Late Students ({{ chosen_date }})</h2>
+      <p class="muted">Quick parent contact list for all Absent or Late marks on {{ chosen_date }}.</p>
+    </div>
+    {% if absentees %}
+      <a href="{{ url_for('admin_students.attendance_overview', date=chosen_date, class_id=selected_class_id or '', section_id=selected_section_id or '', export='absentees') }}" class="btn btn-secondary">Export Absentees CSV</a>
+    {% endif %}
+  </div>
+
+  {% if absentees %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Class &amp; Section</th>
+        <th>Roll</th>
+        <th>Adm. No</th>
+        <th>Student Name</th>
+        <th>Session</th>
+        <th>Status</th>
+        <th>Parent Mobile</th>
+        <th>Remarks</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in absentees %}
+      <tr>
+        <td><strong>{{ a.class_section }}</strong></td>
+        <td>{{ a.roll_no }}</td>
+        <td>{{ a.student.admission_no }}</td>
+        <td>{{ a.student.name }}</td>
+        <td>{{ a.session }}</td>
+        <td>
+          {% if a.status == 'absent' %}
+            <span class="badge-absent">Absent</span>
+          {% else %}
+            <span class="badge-warn">Late</span>
+          {% endif %}
+        </td>
+        <td><strong>{{ a.student.mobile }}</strong></td>
+        <td>{{ a.remarks or '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No Absent or Late marks recorded on {{ chosen_date }}.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "faculty/base_faculty.html" %}
+{% block title %}Take Attendance{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>Daily Attendance — Class {{ assignment.section.class_level.name }}-{{ assignment.section.name }}</h1>
+      <p class="muted">
+        Two daily sessions: <strong>Morning (1st Period)</strong> and <strong>Afternoon (After Lunch 1st Period)</strong>.
+        {% if already_marked %} <span class="badge-paid">Already Marked — Saving updates records</span>{% endif %}
+      </p>
+    </div>
+    <a href="{{ url_for('faculty.attendance_report') }}" class="btn btn-secondary">Monthly Report</a>
+  </div>
+
+  {% set morning_tab_url = url_for('faculty.attendance', date=chosen_date, session_slot='morning') %}
+  {% set afternoon_tab_url = url_for('faculty.attendance', date=chosen_date, session_slot='afternoon') %}
+  {% include "shared/_attendance_sheet.html" %}
+</div>
+
+{% if absentees_list %}
+<div class="panel">
+  <h2>Absent / Late Students in This Session ({{ chosen_date }})</h2>
+  <p class="muted">Parent mobile numbers for quick follow-up:</p>
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Roll</th>
+        <th>Student Name</th>
+        <th>Status</th>
+        <th>Parent Mobile</th>
+        <th>Remarks</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in absentees_list %}
+      <tr>
+        <td><strong>{{ item.enrollment.class_roll_no }}</strong></td>
+        <td>{{ item.student.name }} ({{ item.student.admission_no }})</td>
+        <td>
+          {% if item.status == 'absent' %}
+            <span class="badge-absent">Absent</span>
+          {% else %}
+            <span class="badge-warn">Late</span>
+          {% endif %}
+        </td>
+        <td><strong>{{ item.student.mobile }}</strong></td>
+        <td>{{ item.remarks or '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

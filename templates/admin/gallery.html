@@ -1,0 +1,42 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Manage Gallery{% endblock %}
+
+{% block content %}
+<div class="panel narrow">
+  <h1>Upload Gallery Photo</h1>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      {{ form.image.label }}
+      {{ form.image() }}
+      {% for err in form.image.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+    <div class="form-group">
+      {{ form.caption.label }}
+      {{ form.caption(placeholder="Optional short caption") }}
+      {% for err in form.caption.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+    <button type="submit" class="btn btn-primary">Upload Photo</button>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>Gallery Photos ({{ images|length }})</h2>
+  {% if images %}
+  <div class="admin-gallery-grid">
+    {% for img in images %}
+    <div class="admin-gallery-card">
+      <img src="{{ image_url(img.image) }}" alt="{{ img.caption or 'Gallery photo' }}">
+      <p>{{ img.caption or 'No caption' }}</p>
+      <form method="post" action="{{ url_for('admin.gallery_delete', image_id=img.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-danger btn-block" onclick="return confirm('Delete this photo?');">Delete</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">No gallery photos uploaded yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

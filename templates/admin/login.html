@@ -1,0 +1,26 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Admin Login{% endblock %}
+
+{% block login_content %}
+<div class="login-box">
+  <h1>Admin Sign In</h1>
+  <p class="muted">{{ site_settings.school_name }}</p>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      {{ form.username.label }}
+      {{ form.username(autocomplete="username") }}
+      {% for err in form.username.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="form-group">
+      {{ form.password.label }}
+      {{ form.password(autocomplete="current-password") }}
+      {% for err in form.password.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+  </form>
+</div>
+{% endblock %}

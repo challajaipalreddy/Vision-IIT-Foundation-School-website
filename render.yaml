@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: vision-iit-foundation-school
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && flask --app app init-db
+    startCommand: gunicorn wsgi:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

@@ -1,0 +1,26 @@
+{% extends "faculty/base_faculty.html" %}
+{% block title %}Faculty Login{% endblock %}
+
+{% block content %}
+<div class="login-box">
+  <h1>Faculty Portal Sign In</h1>
+  <p class="muted">{{ site_settings.school_name }} — View your timetable &amp; manage class attendance</p>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      {{ form.mobile.label }}
+      {{ form.mobile(placeholder="10-digit registered mobile", autocomplete="username") }}
+      {% for err in form.mobile.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="form-group">
+      {{ form.password.label }}
+      {{ form.password(autocomplete="current-password") }}
+      {% for err in form.password.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Issue Fee Receipt{% endblock %}
+
+{% block content %}
+<div class="panel narrow">
+  <h1>Issue Fee Receipt</h1>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      {{ form.student_id.label }}
+      {{ form.student_id() }}
+      {% for err in form.student_id.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="three-col">
+      <div class="form-group">
+        {{ form.receipt_no.label }}
+        {{ form.receipt_no() }}
+        {% for err in form.receipt_no.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.payment_date.label }}
+        {{ form.payment_date(type="date") }}
+        {% for err in form.payment_date.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.academic_year.label }}
+        {{ form.academic_year() }}
+        {% for err in form.academic_year.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="form-group">
+        {{ form.fee_term.label }}
+        {{ form.fee_term() }}
+        {% for err in form.fee_term.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.payment_mode.label }}
+        {{ form.payment_mode() }}
+        {% for err in form.payment_mode.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <h2>Fee Breakdown (INR)</h2>
+    <div class="two-col">
+      <div class="form-group">
+        {{ form.tuition_fee.label }}
+        {{ form.tuition_fee(class="fee-calc") }}
+        {% for err in form.tuition_fee.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.iit_foundation_fee.label }}
+        {{ form.iit_foundation_fee(class="fee-calc") }}
+        {% for err in form.iit_foundation_fee.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.transport_fee.label }}
+        {{ form.transport_fee(class="fee-calc") }}
+        {% for err in form.transport_fee.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.exam_activity_fee.label }}
+        {{ form.exam_activity_fee(class="fee-calc") }}
+        {% for err in form.exam_activity_fee.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="form-group">
+        {{ form.discount.label }}
+        {{ form.discount(class="fee-discount") }}
+        {% for err in form.discount.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        <label>Calculated Net Payable</label>
+        <div class="calc-total-box">&#8377;<span id="net-total-preview">0.00</span></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="form-group">
+        {{ form.payment_ref.label }}
+        {{ form.payment_ref(placeholder="UPI / NEFT / Cheque Ref") }}
+      </div>
+      <div class="form-group">
+        {{ form.remarks.label }}
+        {{ form.remarks(placeholder="Optional note on receipt") }}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Issue &amp; Print Receipt</button>
+      <a href="{{ url_for('admin.fees_hub') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  (function () {
+    function updateTotal() {
+      var sum = 0;
+      document.querySelectorAll(".fee-calc").forEach(function (el) {
+        sum += parseFloat(el.value || "0") || 0;
+      });
+      var disc = parseFloat((document.querySelector(".fee-discount") || {}).value || "0") || 0;
+      var total = Math.max(0, sum - disc);
+      document.getElementById("net-total-preview").textContent = total.toFixed(2);
+    }
+    document.querySelectorAll(".fee-calc, .fee-discount").forEach(function (el) {
+      el.addEventListener("input", updateTotal);
+    });
+    updateTotal();
+  })();
+</script>
+{% endblock %}

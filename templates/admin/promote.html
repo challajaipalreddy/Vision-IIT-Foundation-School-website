@@ -1,0 +1,112 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Promote Class{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <h1>Class Promotion</h1>
+  <p class="muted">
+    Promote, detain, or mark students leaving. Unpaid dues automatically carry forward as <strong>Previous Year Dues</strong>.
+    {% if is_final_class %}Class <strong>{{ source_class.name }}</strong> promoted students are marked <strong>passed_out</strong>.{% endif %}
+  </p>
+
+  <form method="get" class="filter-bar">
+    <label>From Year:
+      <select name="source_year_id">
+        {% for y in years %}
+          <option value="{{ y.id }}" {% if y.id == source_year_id %}selected{% endif %}>{{ y.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Class:
+      <select name="source_class_id">
+        {% for c in classes %}
+          <option value="{{ c.id }}" {% if c.id == source_class_id %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>To Year:
+      <select name="target_year_id">
+        {% for y in years %}
+          <option value="{{ y.id }}" {% if y.id == target_year_id %}selected{% endif %}>{{ y.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="btn btn-secondary">Load Students</button>
+  </form>
+
+  {% if rows %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="source_year_id" value="{{ source_year_id }}">
+    <input type="hidden" name="source_class_id" value="{{ source_class_id }}">
+    <input type="hidden" name="target_year_id" value="{{ target_year_id }}">
+
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Adm. No</th>
+          <th>Student</th>
+          <th>Current Section &amp; Roll</th>
+          <th>Pending Dues</th>
+          <th>Action</th>
+          <th>Target Section / Leave Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><strong>{{ r.student.admission_no }}</strong></td>
+          <td>{{ r.student.name }}</td>
+          <td>{{ r.enrollment.class_level.name }}-{{ r.enrollment.section.name }} (Roll {{ r.enrollment.class_roll_no }})</td>
+          <td>
+            {% if r.pending_dues > 0 %}
+              <strong class="text-due">&#8377;{{ "{:,.2f}".format(r.pending_dues) }}</strong>
+            {% else %}
+              <span class="badge-paid">Cleared</span>
+            {% endif %}
+          </td>
+          <td>
+            <select name="action_{{ r.enrollment.id }}">
+              <option value="promote">
+                {% if is_final_class %}Promote (Pass Out){% else %}Promote to {{ next_class.name }}{% endif %}
+              </option>
+              <option value="detain">Detain in {{ source_class.name }}</option>
+              <option value="leave">Leave / Transfer Out</option>
+              <option value="skip">Skip (Keep Unchanged)</option>
+            </select>
+          </td>
+          <td>
+            {% if next_sections %}
+              <label style="font-size:0.85rem;">Promote Sec:
+                <select name="next_section_{{ r.enrollment.id }}">
+                  {% for s in next_sections %}
+                    <option value="{{ s.id }}" {% if s.name == r.enrollment.section.name %}selected{% endif %}>{{ next_class.name }}-{{ s.name }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+            {% endif %}
+            {% if same_sections %}
+              <label style="font-size:0.85rem;">Detain Sec:
+                <select name="same_section_{{ r.enrollment.id }}">
+                  {% for s in same_sections %}
+                    <option value="{{ s.id }}" {% if s.id == r.enrollment.section_id %}selected{% endif %}>{{ source_class.name }}-{{ s.name }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+            {% endif %}
+            <input type="text" name="reason_{{ r.enrollment.id }}" placeholder="Leave reason (if leaving)" style="padding:4px 6px; margin-top:4px; width:180px;">
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div style="margin-top: 16px;">
+      <button type="submit" class="btn btn-primary" onclick="return confirm('Apply promotion decisions for these students?');">Process Promotion</button>
+    </div>
+  </form>
+  {% else %}
+  <p class="muted">No active students found for this academic year and class.</p>
+  {% endif %}
+</div>
+{% endblock %}

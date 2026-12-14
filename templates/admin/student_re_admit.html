@@ -1,0 +1,42 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Re-admit Student - {{ student.admission_no }}{% endblock %}
+
+{% block content %}
+<div class="panel narrow">
+  <h1>Re-admit Student ({{ current_year.name }})</h1>
+  <p class="muted">
+    Rejoining <strong>{{ student.name }}</strong> with permanent Admission No <strong>{{ student.admission_no }}</strong>.
+  </p>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="three-col">
+      <div class="form-group">
+        {{ form.class_level_id.label }}
+        {{ form.class_level_id() }}
+      </div>
+      <div class="form-group">
+        {{ form.section_id.label }}
+        {{ form.section_id() }}
+      </div>
+      <div class="form-group">
+        {{ form.joined_on.label }}
+        {{ form.joined_on(type="date") }}
+        {% for err in form.joined_on.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="form-check">
+        {{ form.use_bus() }} {{ form.use_bus.label }}
+      </div>
+      {{ form.transport_stop_id() }}
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Re-admit Student</button>
+      <a href="{{ url_for('admin_students.student_detail', student_id=student.id) }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

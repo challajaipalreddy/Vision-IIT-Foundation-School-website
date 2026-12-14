@@ -1,0 +1,303 @@
+{% extends "faculty/base_faculty.html" %}
+{% block title %}{{ 'Edit' if paper else 'Create' }} Question Paper{% endblock %}
+
+{% block content %}
+<div class="panel-head" style="margin-bottom: 14px;">
+  <div>
+    <h1>{{ 'Edit' if paper else 'Create / Upload' }} Question Paper</h1>
+    <p class="muted">Works on mobile phones &amp; laptops. Auto-extract from a file/pasted text or type questions by marks section.</p>
+  </div>
+  <div class="form-actions">
+    <a href="{{ url_for('faculty.question_papers_list') }}" class="btn btn-secondary">Back to My Papers</a>
+    {% if paper %}
+      <a href="{{ url_for('faculty.question_paper_pdf', paper_id=paper.id) }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Download PDF</a>
+    {% endif %}
+  </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" id="qp-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="sections_json" id="sections_json" value="">
+
+  <!-- Panel 1: Upload / Paste & Auto-Extract -->
+  <section class="panel">
+    <h2>Option 1: Upload File or Paste Text to Auto-Extract</h2>
+    <p class="muted">Upload a <strong>.docx</strong> (Word), <strong>.txt</strong>, or text-based <strong>.pdf</strong> file — or paste your questions below (with marks like <code>[2 M]</code>, <code>(4 Marks)</code>, or <code>OR</code>). Extracted questions load directly into the editor below.</p>
+    <div class="two-col">
+      <div class="form-group">
+        <label for="source_file">Upload Question Paper File (.docx / .txt / .pdf)</label>
+        <input type="file" id="source_file" name="source_file" accept=".docx,.txt,.pdf">
+      </div>
+      <div class="form-group">
+        <label for="raw_extract_text">Or Paste Question Text (Great on Mobile)</label>
+        <textarea id="raw_extract_text" name="raw_extract_text" rows="4" placeholder="Example:&#10;SECTION - I (2 Marks)&#10;1. State Ohm's Law. [2 M]&#10;2. Define frequency. [2 M]&#10;SECTION - II (4 Marks)&#10;3. Derive mirror formula. [4 M]">{{ form_vals.raw_extract_text }}</textarea>
+      </div>
+    </div>
+    <button type="submit" name="action" value="extract" class="btn btn-secondary" onclick="syncBuilderToHidden()">
+      Extract Questions &amp; Marks
+    </button>
+  </section>
+
+  <!-- Panel 2: Paper & Header Details -->
+  <section class="panel">
+    <h2>Exam Header Details</h2>
+    <div class="qp-header-preview">
+      <div><strong>School:</strong> {{ site_settings.school_name }}</div>
+      <div><strong>Location:</strong> {{ site_settings.address }}</div>
+      <div><strong>Year:</strong> {{ current_year.name if current_year else '-' }}</div>
+      <div><strong>Active Student/Exam Boxes (Set by Admin):</strong>
+        {% if header_fields %}
+          {% for hf in header_fields %}{{ hf.label }}{% if not loop.last %}, {% endif %}{% endfor %}
+        {% else %}
+          None
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="form-group">
+        <label for="exam_title">Exam Title *</label>
+        <input type="text" id="exam_title" name="exam_title" value="{{ form_vals.exam_title }}" required>
+      </div>
+      <div class="form-group">
+        <label for="subject">Subject *</label>
+        <input type="text" id="subject" name="subject" value="{{ form_vals.subject }}" required>
+      </div>
+    </div>
+
+    <div class="four-col">
+      <div class="form-group">
+        <label for="class_name">Class *</label>
+        <input type="text" id="class_name" name="class_name" value="{{ form_vals.class_name }}" list="class-choices" required>
+        <datalist id="class-choices">
+          {% for c in classes %}
+            <option value="{{ c.name }}">
+          {% endfor %}
+        </datalist>
+      </div>
+      <div class="form-group">
+        <label for="section_name">Section (Optional)</label>
+        <input type="text" id="section_name" name="section_name" value="{{ form_vals.section_name }}" placeholder="e.g., A or B">
+      </div>
+      <div class="form-group">
+        <label for="exam_date_text">Exam Date</label>
+        <input type="text" id="exam_date_text" name="exam_date_text" value="{{ form_vals.exam_date_text }}" placeholder="e.g., 15-Dec-2026">
+      </div>
+      <div class="form-group">
+        <label for="time_allowed">Time Allowed</label>
+        <input type="text" id="time_allowed" name="time_allowed" value="{{ form_vals.time_allowed }}" placeholder="2 Hrs 30 Mins">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="instructions">General Instructions (Optional)</label>
+      <textarea id="instructions" name="instructions" rows="2">{{ form_vals.instructions }}</textarea>
+    </div>
+  </section>
+
+  <!-- Panel 3: Option 2 - Mobile-Friendly Manual Sections & Questions -->
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Option 2: Questions &amp; Marks Builder</h2>
+        <p class="muted">Tap buttons below to add 1M, 2M, 4M, 8M, or 10M sections and questions directly from phone or desktop.</p>
+      </div>
+      <div class="calc-total-box">Total Marks: <span id="qp-total-marks">0</span></div>
+    </div>
+
+    <div id="qp-sections-container"></div>
+
+    <div class="form-actions" style="margin-top: 12px;">
+      <button type="button" class="btn btn-secondary" onclick="addSectionPreset('SECTION - Very Short Answer (1 Mark)', 1)">+ 1M Section</button>
+      <button type="button" class="btn btn-secondary" onclick="addSectionPreset('SECTION - Short Answer (2 Marks)', 2)">+ 2M Section</button>
+      <button type="button" class="btn btn-secondary" onclick="addSectionPreset('SECTION - Medium Answer (4 Marks)', 4)">+ 4M Section</button>
+      <button type="button" class="btn btn-secondary" onclick="addSectionPreset('SECTION - Essay / Long (8 Marks)', 8)">+ 8M Section</button>
+      <button type="button" class="btn btn-secondary" onclick="addSectionPreset('New Question Section', 2)">+ Custom Section</button>
+    </div>
+
+    <div class="form-actions" style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #E2E8F0;">
+      <button type="submit" name="action" value="save" class="btn btn-primary" onclick="syncBuilderToHidden()">Save Question Paper</button>
+      <button type="submit" name="action" value="save_and_pdf" class="btn btn-primary" onclick="syncBuilderToHidden()">Save &amp; Download PDF</button>
+    </div>
+  </section>
+</form>
+
+<script>
+  var initialSections = {{ sections_data | tojson }};
+  var builderState = Array.isArray(initialSections) && initialSections.length
+    ? initialSections
+    : [{ title: "SECTION - I : Very Short Answer", marks_per_question: 2, items: [{ question_text: "", or_question_text: "", marks: 2 }] }];
+
+  function calcTotalMarks() {
+    var total = 0;
+    builderState.forEach(function (sec) {
+      (sec.items || []).forEach(function (it) {
+        total += parseInt(it.marks || 0, 10) || 0;
+      });
+    });
+    var el = document.getElementById("qp-total-marks");
+    if (el) el.textContent = total;
+  }
+
+  function syncBuilderToHidden() {
+    var hidden = document.getElementById("sections_json");
+    if (hidden) hidden.value = JSON.stringify(builderState);
+  }
+
+  function addSectionPreset(title, defaultMarks) {
+    builderState.push({
+      title: title,
+      marks_per_question: defaultMarks,
+      items: [{ question_text: "", or_question_text: "", marks: defaultMarks }]
+    });
+    renderBuilder();
+  }
+
+  function renderBuilder() {
+    var root = document.getElementById("qp-sections-container");
+    root.innerHTML = "";
+    var globalQ = 1;
+
+    builderState.forEach(function (sec, sIdx) {
+      var secCard = document.createElement("div");
+      secCard.className = "qp-section-card";
+
+      var secHead = document.createElement("div");
+      secHead.className = "qp-sec-head";
+
+      var titleInput = document.createElement("input");
+      titleInput.type = "text";
+      titleInput.value = sec.title || "";
+      titleInput.placeholder = "Section title (e.g. SECTION - I : 2 Marks)";
+      titleInput.className = "qp-sec-title";
+      titleInput.addEventListener("input", function () { sec.title = titleInput.value; });
+
+      var secMarksWrap = document.createElement("label");
+      secMarksWrap.className = "qp-marks-label";
+      secMarksWrap.appendChild(document.createTextNode("Default Marks: "));
+      var secMarks = document.createElement("input");
+      secMarks.type = "number";
+      secMarks.min = "1";
+      secMarks.max = "100";
+      secMarks.value = sec.marks_per_question || 2;
+      secMarks.style.width = "64px";
+      secMarks.addEventListener("input", function () {
+        sec.marks_per_question = parseInt(secMarks.value || "2", 10) || 2;
+      });
+      secMarksWrap.appendChild(secMarks);
+
+      var delSecBtn = document.createElement("button");
+      delSecBtn.type = "button";
+      delSecBtn.className = "btn btn-danger btn-sm";
+      delSecBtn.textContent = "Remove Section";
+      delSecBtn.addEventListener("click", function () {
+        builderState.splice(sIdx, 1);
+        renderBuilder();
+      });
+
+      secHead.append(titleInput, secMarksWrap, delSecBtn);
+      secCard.appendChild(secHead);
+
+      (sec.items || []).forEach(function (item, qIdx) {
+        var qCard = document.createElement("div");
+        qCard.className = "qp-q-card";
+
+        var qTop = document.createElement("div");
+        qTop.className = "qp-q-top";
+
+        var qNum = document.createElement("strong");
+        qNum.textContent = "Q" + globalQ + ".";
+        globalQ++;
+
+        var qMarksLabel = document.createElement("label");
+        qMarksLabel.appendChild(document.createTextNode("Marks: "));
+        var qMarksInput = document.createElement("input");
+        qMarksInput.type = "number";
+        qMarksInput.min = "1";
+        qMarksInput.max = "100";
+        qMarksInput.value = item.marks || sec.marks_per_question || 2;
+        qMarksInput.style.width = "64px";
+        qMarksInput.addEventListener("input", function () {
+          item.marks = parseInt(qMarksInput.value || "1", 10) || 1;
+          calcTotalMarks();
+        });
+        qMarksLabel.appendChild(qMarksInput);
+
+        var qActions = document.createElement("div");
+        qActions.className = "form-actions";
+
+        var orToggleBtn = document.createElement("button");
+        orToggleBtn.type = "button";
+        orToggleBtn.className = "btn btn-secondary btn-sm";
+        orToggleBtn.textContent = item._showOr || item.or_question_text ? "Hide OR" : "+ OR Choice";
+        orToggleBtn.addEventListener("click", function () {
+          if (item._showOr || item.or_question_text) {
+            item._showOr = false;
+            item.or_question_text = "";
+          } else {
+            item._showOr = true;
+          }
+          renderBuilder();
+        });
+
+        var delQBtn = document.createElement("button");
+        delQBtn.type = "button";
+        delQBtn.className = "btn btn-danger btn-sm";
+        delQBtn.textContent = "Delete";
+        delQBtn.addEventListener("click", function () {
+          sec.items.splice(qIdx, 1);
+          renderBuilder();
+        });
+
+        qActions.append(orToggleBtn, delQBtn);
+        qTop.append(qNum, qMarksLabel, qActions);
+        qCard.appendChild(qTop);
+
+        var qArea = document.createElement("textarea");
+        qArea.rows = 2;
+        qArea.placeholder = "Type question text here...";
+        qArea.value = item.question_text || "";
+        qArea.addEventListener("input", function () { item.question_text = qArea.value; });
+        qCard.appendChild(qArea);
+
+        if (item._showOr || item.or_question_text) {
+          var orLabel = document.createElement("div");
+          orLabel.className = "muted";
+          orLabel.style.margin = "6px 0 3px";
+          orLabel.textContent = "— OR — Internal Choice (b):";
+          var orArea = document.createElement("textarea");
+          orArea.rows = 2;
+          orArea.placeholder = "Type alternative (OR) question...";
+          orArea.value = item.or_question_text || "";
+          orArea.addEventListener("input", function () { item.or_question_text = orArea.value; });
+          qCard.append(orLabel, orArea);
+        }
+
+        secCard.appendChild(qCard);
+      });
+
+      var addQBtn = document.createElement("button");
+      addQBtn.type = "button";
+      addQBtn.className = "btn btn-secondary btn-sm";
+      addQBtn.textContent = "+ Add Question to This Section";
+      addQBtn.addEventListener("click", function () {
+        sec.items.push({
+          question_text: "",
+          or_question_text: "",
+          marks: sec.marks_per_question || 2
+        });
+        renderBuilder();
+      });
+      secCard.appendChild(addQBtn);
+
+      root.appendChild(secCard);
+    });
+
+    calcTotalMarks();
+    syncBuilderToHidden();
+  }
+
+  document.getElementById("qp-form").addEventListener("submit", syncBuilderToHidden);
+  renderBuilder();
+</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Cancel Receipt #{{ payment.receipt_no }}{% endblock %}
+
+{% block content %}
+<div class="panel narrow">
+  <h1>Cancel Receipt #{{ payment.receipt_no }}</h1>
+  <p class="muted">
+    Student: <strong>{{ payment.student.name }}</strong> ({{ payment.student.admission_no }}) •
+    Amount: <strong>&#8377;{{ "{:,.2f}".format(payment.total_amount) }}</strong> •
+    Date: {{ payment.payment_date.strftime('%d-%b-%Y') }}
+  </p>
+  <p>Cancelled receipts are never deleted and will be excluded from fee totals automatically.</p>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      {{ form.cancel_reason.label }}
+      {{ form.cancel_reason(placeholder="e.g., Cheque bounced / Entered wrong amount") }}
+      {% for err in form.cancel_reason.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">Confirm Cancel Receipt</button>
+      <a href="{{ url_for('admin_students.student_detail', student_id=payment.student_id) }}" class="btn btn-secondary">Back</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

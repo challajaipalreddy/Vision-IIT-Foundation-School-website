@@ -1,0 +1,71 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'Edit' if item else 'Add' }} Student Fee Account{% endblock %}
+
+{% block content %}
+<div class="panel narrow">
+  <h1>{{ 'Edit' if item else 'Add' }} Student Fee Account</h1>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="two-col">
+      <div class="form-group">
+        {{ form.admission_no.label }}
+        {{ form.admission_no(placeholder="e.g., VFS-1027") }}
+        {% for err in form.admission_no.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.academic_year.label }}
+        {{ form.academic_year(placeholder="2026-27") }}
+        {% for err in form.academic_year.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <div class="form-group">
+      {{ form.name.label }}
+      {{ form.name() }}
+      {% for err in form.name.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="three-col">
+      <div class="form-group">
+        {{ form.class_name.label }}
+        {{ form.class_name(placeholder="e.g., 10th") }}
+        {% for err in form.class_name.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.section.label }}
+        {{ form.section(placeholder="A") }}
+        {% for err in form.section.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.roll_number.label }}
+        {{ form.roll_number(placeholder="VFS10-05") }}
+        {% for err in form.roll_number.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="form-group">
+        {{ form.parent_name.label }}
+        {{ form.parent_name() }}
+        {% for err in form.parent_name.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+      <div class="form-group">
+        {{ form.parent_phone.label }}
+        {{ form.parent_phone(placeholder="10-digit mobile number") }}
+        {% for err in form.parent_phone.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <div class="form-group">
+      {{ form.annual_fee.label }}
+      {{ form.annual_fee(placeholder="e.g., 26000") }}
+      {% for err in form.annual_fee.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save Student</button>
+      <a href="{{ url_for('admin.fees_hub') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Delete Student - {{ student.admission_no }}{% endblock %}
+
+{% block content %}
+<div class="panel narrow">
+  <h1>Delete Student Record</h1>
+  <p class="muted">
+    Student: <strong>{{ student.name }}</strong> ({{ student.admission_no }}) • Mobile: {{ student.mobile }}
+  </p>
+
+  <div class="alert alert-error">
+    <strong>Warning:</strong> Deleting a student permanently removes their master record,
+    {{ student.enrollments|length }} enrollment(s), {{ student.charges|length }} fee charge(s),
+    {{ total_payments }} receipt(s) ({{ active_payments }} active), and {{ attendance_count }} attendance record(s).
+    {% if active_payments > 0 %}
+      <br>If this student actually left the school rather than being added by mistake, use <strong>Transfer Out</strong> instead.
+    {% endif %}
+  </div>
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-check">
+      <label>
+        <input type="checkbox" name="confirm_delete" value="yes" required>
+        I understand this permanently deletes <strong>{{ student.name }} ({{ student.admission_no }})</strong> and all linked records.
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">Permanently Delete Student</button>
+      <a href="{{ url_for('admin_students.student_detail', student_id=student.id) }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

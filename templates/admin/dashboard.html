@@ -1,0 +1,90 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="panel-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="muted" style="margin:0;">
+      {% if current_year %}Current Academic Year: <strong>{{ current_year.name }}</strong>{% else %}Welcome back!{% endif %}
+    </p>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="stat-grid">
+  <a href="{{ url_for('admin_students.students_list', status='active') }}" class="stat-box highlight">
+    <span class="stat-val">{{ stats.active_students }}</span>
+    <span class="stat-name">Active Students</span>
+  </a>
+  <a href="{{ url_for('admin.faculty_list') }}" class="stat-box highlight">
+    <span class="stat-val">{{ stats.faculty_count }}</span>
+    <span class="stat-name">Teachers</span>
+  </a>
+  <a href="{{ url_for('admin_fees.fees_hub') }}" class="stat-box highlight">
+    <span class="stat-val">&#8377;{{ "{:,.0f}".format(stats.fees_pending) }}</span>
+    <span class="stat-name">Pending Fees</span>
+  </a>
+  <a href="{{ url_for('admin_fees.report_daybook') }}" class="stat-box highlight">
+    <span class="stat-val">&#8377;{{ "{:,.0f}".format(stats.todays_collection) }}</span>
+    <span class="stat-name">Today's Collection</span>
+  </a>
+  <a href="{{ url_for('admin.messages_list') }}" class="stat-box">
+    <span class="stat-val">{{ stats.unread_messages }}</span>
+    <span class="stat-name">Unread Messages</span>
+  </a>
+</div>
+
+<!-- Main Admin Sections -->
+<div class="two-col" style="margin-bottom: 22px;">
+  <a href="{{ url_for('admin_students.students_list') }}" class="section-card">
+    <h2>Students</h2>
+    <p class="muted">Admit, import CSV, edit details, take/review attendance, and promote classes.</p>
+  </a>
+  <a href="{{ url_for('admin.faculty_list') }}" class="section-card">
+    <h2>Teachers</h2>
+    <p class="muted">Manage teachers, portal logins, class teacher assignments, and class/teacher timetables.</p>
+  </a>
+  <a href="{{ url_for('admin_fees.fees_hub') }}" class="section-card">
+    <h2>Fees</h2>
+    <p class="muted">Collect fees, check siblings, print receipts, and set class &amp; bus fees.</p>
+  </a>
+  <a href="{{ url_for('admin_fees.report_strength') }}" class="section-card">
+    <h2>Reports</h2>
+    <p class="muted">View Strength, Fee Collection, Defaulters, and Day Book reports with CSV export.</p>
+  </a>
+  <a href="{{ url_for('admin.messages_list') }}" class="section-card">
+    <h2>Website</h2>
+    <p class="muted">Manage Principal, Toppers, Events, Gallery, Messages, and School Settings.</p>
+  </a>
+</div>
+
+{% if pending_by_section %}
+<section class="panel">
+  <div class="panel-head">
+    <h2>Pending Fees by Class ({% if current_year %}{{ current_year.name }}{% endif %})</h2>
+    <a href="{{ url_for('admin_fees.report_defaulters') }}" class="btn btn-secondary btn-sm">View Defaulters</a>
+  </div>
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Class</th>
+        <th>Section</th>
+        <th>Active Students</th>
+        <th>Pending (INR)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in pending_by_section %}
+      <tr>
+        <td><strong>{{ row.class_name }}</strong></td>
+        <td>{{ row.section_name }}</td>
+        <td>{{ row.active_count }}</td>
+        <td><strong>&#8377;{{ "{:,.2f}".format(row.pending) }}</strong></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

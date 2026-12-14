@@ -1,0 +1,730 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- 1. Page Loader (shown once per visit via sessionStorage) -->
+<div id="page-loader" class="page-loader" aria-hidden="true">
+  <div class="loader-stage">
+    <div class="loader-bus-wrap">
+      <!-- Friendly SVG School Bus -->
+      <svg class="loader-bus" viewBox="0 0 180 90" width="160" height="80" aria-hidden="true">
+        <rect x="14" y="20" width="144" height="48" rx="14" fill="#FFC93C" stroke="#1F3A93" stroke-width="4"/>
+        <path d="M132 20h14c8 0 12 10 12 22v26h-26V20z" fill="#FFD966" stroke="#1F3A93" stroke-width="4"/>
+        <rect x="26" y="28" width="24" height="18" rx="4" fill="#E6F7FF" stroke="#1F3A93" stroke-width="3"/>
+        <rect x="58" y="28" width="24" height="18" rx="4" fill="#E6F7FF" stroke="#1F3A93" stroke-width="3"/>
+        <rect x="90" y="28" width="24" height="18" rx="4" fill="#E6F7FF" stroke="#1F3A93" stroke-width="3"/>
+        <rect x="128" y="28" width="20" height="20" rx="4" fill="#E6F7FF" stroke="#1F3A93" stroke-width="3"/>
+        <rect x="14" y="50" width="144" height="8" fill="#1F3A93"/>
+        <circle cx="44" cy="70" r="12" fill="#1E293B"/>
+        <circle cx="44" cy="70" r="5" fill="#FFFFFF"/>
+        <circle cx="128" cy="70" r="12" fill="#1E293B"/>
+        <circle cx="128" cy="70" r="5" fill="#FFFFFF"/>
+      </svg>
+    </div>
+    <div class="loader-road"></div>
+    <p class="loader-title">{{ site_settings.school_name }}</p>
+  </div>
+</div>
+
+<!-- 2. Navbar (no login link on public site) -->
+<header class="site-header">
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  <nav class="navbar container" aria-label="Primary Navigation">
+    <a href="#home" class="brand">
+      <span class="brand-logo">
+        <img
+          src="{{ url_for('static', filename='images/school-logo.png') }}"
+          alt="{{ site_settings.school_name }} Logo"
+          class="brand-logo-img"
+        >
+      </span>
+      <span class="brand-text">{{ site_settings.school_name }}</span>
+    </a>
+
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#home" class="ripple-btn">Home</a></li>
+      <li><a href="#about" class="ripple-btn">About</a></li>
+      <li><a href="#principal" class="ripple-btn">Principal</a></li>
+      <li><a href="#faculty" class="ripple-btn">Faculty</a></li>
+      <li><a href="#toppers" class="ripple-btn">Toppers</a></li>
+      <li><a href="#gallery" class="ripple-btn">Gallery</a></li>
+      <li><a href="#events" class="ripple-btn">Events</a></li>
+      <li><a href="#admissions" class="ripple-btn">Admissions</a></li>
+      <li><a href="#fees" class="ripple-btn">Fees</a></li>
+      <li><a href="#contact" class="ripple-btn">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <!-- Flash alerts (e.g., non-JS contact form submission) -->
+  {% with flashed = get_flashed_messages(with_categories=true) %}
+    {% if flashed %}
+      <div class="container flash-wrap">
+        {% for category, msg in flashed %}
+          <div class="flash flash-{{ category }}" role="alert">{{ msg }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- 3. Animated Hero -->
+  <section id="home" class="hero-section">
+    <!-- Floating educational doodles behind hero -->
+    <div class="floating-shapes" aria-hidden="true">
+      <span class="shape shape-abc" data-depth="18">ABC</span>
+      <span class="shape shape-123" data-depth="24">123</span>
+      <span class="shape shape-star" data-depth="14">★</span>
+      <span class="shape shape-book" data-depth="20">
+        <svg viewBox="0 0 48 48" width="38" height="38">
+          <path d="M8 10h14c3 0 4 2 4 4v22c0-2-2-4-5-4H8V10z" fill="#4FC3F7"/>
+          <path d="M40 10H26c-3 0-4 2-4 4v22c0-2 2-4 5-4h13V10z" fill="#FFC93C"/>
+        </svg>
+      </span>
+      <span class="shape shape-planet" data-depth="26">
+        <svg viewBox="0 0 56 44" width="46" height="36">
+          <circle cx="28" cy="22" r="13" fill="#FF7A8A"/>
+          <ellipse cx="28" cy="22" rx="24" ry="7" fill="none" stroke="#FFC93C" stroke-width="3.5" transform="rotate(-18 28 22)"/>
+        </svg>
+      </span>
+      <span class="shape shape-pencil" data-depth="16">
+        <svg viewBox="0 0 48 48" width="36" height="36">
+          <path d="M10 34l4-12L32 4l8 8-18 18-12 4z" fill="#FFC93C" stroke="#4CAF50" stroke-width="2.5"/>
+          <path d="M10 34l4-12 8 8-12 4z" fill="#FF7A8A"/>
+        </svg>
+      </span>
+      <span class="shape shape-atom" data-depth="22">
+        <svg viewBox="0 0 48 48" width="40" height="40">
+          <ellipse cx="24" cy="24" rx="18" ry="7" fill="none" stroke="#4FC3F7" stroke-width="2.5" transform="rotate(35 24 24)"/>
+          <ellipse cx="24" cy="24" rx="18" ry="7" fill="none" stroke="#FF7A8A" stroke-width="2.5" transform="rotate(-35 24 24)"/>
+          <circle cx="24" cy="24" r="4" fill="#FFC93C"/>
+        </svg>
+      </span>
+      <span class="shape shape-note" data-depth="15">♪</span>
+    </div>
+
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="hero-badges">
+          <span class="pill pill-yellow">Est. 2010</span>
+          <span class="pill pill-blue">Grades 1–10</span>
+          <span class="pill pill-green">English Medium</span>
+        </div>
+
+        <h1 class="hero-title" aria-label="{{ site_settings.school_name }}">
+          {% set ns = namespace(idx=0) %}
+          {% for word in site_settings.school_name.split(' ') %}
+            <span class="hero-word">
+              {% for ch in word %}
+                <span class="bounce-letter" style="--i: {{ ns.idx }};">{{ ch }}</span>
+                {% set ns.idx = ns.idx + 1 %}
+              {% endfor %}
+            </span>
+          {% endfor %}
+        </h1>
+
+        <p class="hero-tagline">{{ site_settings.hero_tagline }}</p>
+
+        <div class="hero-actions">
+          <a href="#admissions" class="btn btn-primary ripple-btn">Explore Admissions</a>
+          <a href="#contact" class="btn btn-outline ripple-btn">Contact School</a>
+        </div>
+      </div>
+
+      <div class="hero-visuals">
+        <!-- Looping inline SVG illustration: child reading a glowing book -->
+        <div class="reading-illustration" aria-hidden="true">
+          <svg viewBox="0 0 320 260" class="child-reading-svg" role="img" aria-label="Child reading a book illustration">
+            <circle cx="160" cy="135" r="106" fill="#F0F7FF"/>
+            <circle cx="72" cy="70" r="10" fill="#FFC93C" class="svg-sparkle s1"/>
+            <circle cx="250" cy="74" r="8" fill="#FF7A8A" class="svg-sparkle s2"/>
+            <circle cx="258" cy="182" r="11" fill="#4CAF50" class="svg-sparkle s3"/>
+            <!-- Child body -->
+            <path d="M98 228c8-48 34-68 62-68s54 20 62 68H98z" fill="#4FC3F7"/>
+            <!-- Head -->
+            <circle cx="160" cy="106" r="36" fill="#FFD6B0"/>
+            <path d="M124 102c2-26 18-42 36-42s34 16 36 42c-10-12-22-16-36-16s-26 4-36 16z" fill="#1F3A93"/>
+            <circle cx="148" cy="108" r="4" fill="#1E293B"/>
+            <circle cx="172" cy="108" r="4" fill="#1E293B"/>
+            <path d="M150 121c4 5 16 5 20 0" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+            <!-- Open Book with animated page -->
+            <path d="M88 164l72 18v52l-72-18z" fill="#FFC93C" stroke="#1F3A93" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M232 164l-72 18v52l72-18z" fill="#FFF8DC" stroke="#1F3A93" stroke-width="3.5" stroke-linejoin="round"/>
+            <path class="flipping-page" d="M160 182l56-14v42l-56 14z" fill="#FFFFFF" stroke="#4FC3F7" stroke-width="2.5"/>
+          </svg>
+        </div>
+
+        <!-- Animated Cartoon Owl Mascot -->
+        <div class="mascot-card">
+          <div class="mascot-bubble" id="mascot-bubble" data-default="{{ site_settings.hero_mascot_message }}">{{ site_settings.hero_mascot_message }}</div>
+          <div class="mascot-btn-wrap">
+            <div class="mascot-burst" id="mascot-burst" aria-hidden="true"></div>
+            <button
+              type="button"
+              class="mascot-btn"
+              id="school-mascot"
+              aria-label="Interactive school owl mascot — hover or tap to wave and bounce"
+            >
+            <svg viewBox="0 0 180 180" width="140" height="140" class="owl-svg">
+              <!-- Graduation cap -->
+              <polygon points="90,14 40,34 90,52 140,34" fill="#1F3A93"/>
+              <rect x="65" y="42" width="50" height="12" rx="4" fill="#1F3A93"/>
+              <line x1="136" y1="36" x2="136" y2="62" stroke="#FFC93C" stroke-width="3"/>
+              <circle cx="136" cy="64" r="4" fill="#FFC93C"/>
+              <!-- Owl body -->
+              <ellipse cx="90" cy="112" rx="48" ry="52" fill="#4FC3F7" stroke="#1F3A93" stroke-width="3.5"/>
+              <ellipse cx="90" cy="122" rx="31" ry="34" fill="#FFFDF5"/>
+              <!-- Wings -->
+              <ellipse cx="42" cy="114" rx="14" ry="28" fill="#1F3A93" class="owl-wing owl-wing-left"/>
+              <ellipse cx="138" cy="114" rx="14" ry="28" fill="#1F3A93" class="owl-wing owl-wing-right"/>
+              <!-- Eyes -->
+              <circle cx="72" cy="90" r="16" fill="#FFFFFF" stroke="#1F3A93" stroke-width="3"/>
+              <circle cx="108" cy="90" r="16" fill="#FFFFFF" stroke="#1F3A93" stroke-width="3"/>
+              <g class="owl-eyes">
+                <circle cx="73" cy="90" r="7" fill="#1E293B"/>
+                <circle cx="75" cy="87" r="2.5" fill="#FFFFFF"/>
+                <circle cx="107" cy="90" r="7" fill="#1E293B"/>
+                <circle cx="109" cy="87" r="2.5" fill="#FFFFFF"/>
+              </g>
+              <!-- Beak & feet -->
+              <polygon points="90,96 82,108 98,108" fill="#FFC93C" stroke="#1F3A93" stroke-width="2"/>
+              <ellipse cx="73" cy="164" rx="11" ry="5" fill="#FFC93C"/>
+              <ellipse cx="107" cy="164" rx="11" ry="5" fill="#FFC93C"/>
+            </svg>
+          </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Animated Section Divider -->
+  <div class="section-divider" aria-hidden="true">
+    <svg viewBox="0 0 1200 60" preserveAspectRatio="none">
+      <path class="wave-line" d="M0,30 Q150,5 300,30 T600,30 T900,30 T1200,30" fill="none" stroke="#4FC3F7" stroke-width="4"/>
+      <circle class="bouncing-dot d1" cx="220" cy="22" r="7" fill="#FFC93C"/>
+      <circle class="bouncing-dot d2" cx="600" cy="30" r="8" fill="#FF7A8A"/>
+      <circle class="bouncing-dot d3" cx="980" cy="22" r="7" fill="#4CAF50"/>
+    </svg>
+  </div>
+
+  <!-- 4. About Section -->
+  <section id="about" class="section reveal-section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag tag-blue">Who We Are</span>
+        <h2>About Our School</h2>
+        <p class="section-sub">Co-educational English-medium schooling (UDISE: 28171590981) in Sattenapalle since 2010.</p>
+      </div>
+
+      <div class="card-grid three-col stagger-grid">
+        <article class="info-card reveal-card">
+          <div class="icon-badge bg-yellow" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="32" height="32" class="animated-icon">
+              <path d="M8 22L24 10l16 12v18H8V22z" fill="#FFFFFF" stroke="#1F3A93" stroke-width="3"/>
+              <rect x="20" y="28" width="8" height="12" fill="#FF7A8A"/>
+            </svg>
+          </div>
+          <h3>Our History</h3>
+          <p>{{ site_settings.about_history }}</p>
+        </article>
+
+        <article class="info-card reveal-card">
+          <div class="icon-badge bg-blue" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="32" height="32" class="animated-icon">
+              <circle cx="24" cy="24" r="14" fill="#FFFFFF" stroke="#1F3A93" stroke-width="3"/>
+              <circle cx="24" cy="24" r="6" fill="#FFC93C"/>
+            </svg>
+          </div>
+          <h3>Our Vision</h3>
+          <p>{{ site_settings.about_vision }}</p>
+        </article>
+
+        <article class="info-card reveal-card">
+          <div class="icon-badge bg-green" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="32" height="32" class="animated-icon">
+              <path d="M24 8l6 12 12 2-9 9 2 12-11-6-11 6 2-12-9-9 12-2z" fill="#FFFFFF" stroke="#1F3A93" stroke-width="2.5"/>
+            </svg>
+          </div>
+          <h3>Our Mission</h3>
+          <p>{{ site_settings.about_mission }}</p>
+        </article>
+      </div>
+
+      <div class="campus-strip reveal-card">
+        <span>8 Instructional Classrooms</span>
+        <span>Safe Boundary Wall &amp; Tap Water</span>
+        <span>Separate Boys' &amp; Girls' Toilets</span>
+        <span>Wheelchair-Accessible Entry &amp; Parking</span>
+        <span>4.9/5 Parent Rating</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Principal Section -->
+  <section id="principal" class="section reveal-section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag tag-pink">Leadership</span>
+        <h2>Principal's Message</h2>
+      </div>
+
+      {% if principal %}
+      <div class="principal-card hover-tilt reveal-card">
+        <div class="principal-photo-wrap">
+          <img
+            src="{{ photo_url(principal.photo) }}"
+            alt="{{ principal.name }}"
+            class="principal-photo wiggle-photo"
+          >
+        </div>
+        <div class="principal-body">
+          <h3>{{ principal.name }}</h3>
+          <p class="role-label">Principal, {{ site_settings.school_name }}</p>
+          <p class="principal-message">{{ principal.message }}</p>
+        </div>
+      </div>
+      {% else %}
+      <p class="empty-note">Principal profile will appear here soon.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- 6. Faculty Section -->
+  <section id="faculty" class="section reveal-section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag tag-green">Our Mentors</span>
+        <h2>Dedicated Faculty</h2>
+        <p class="section-sub">Caring educators guiding students from Grade 1 to Grade 10.</p>
+      </div>
+
+      <div class="card-grid four-col stagger-grid">
+        {% for member in faculty_list %}
+        <article class="faculty-card hover-tilt reveal-card">
+          <div class="faculty-ring">
+            <img
+              src="{{ photo_url(member.photo) }}"
+              alt="{{ member.name }}"
+              class="faculty-photo wiggle-photo"
+            >
+          </div>
+          <h3>{{ member.name }}</h3>
+          <p class="faculty-subject">{{ member.subject }}</p>
+          <span class="exp-badge">{{ member.years_experience }} Years Experience</span>
+        </article>
+        {% else %}
+        <p class="empty-note">Faculty members will be listed here soon.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Animated Section Divider -->
+  <div class="section-divider" aria-hidden="true">
+    <svg viewBox="0 0 1200 60" preserveAspectRatio="none">
+      <path class="wave-line" d="M0,30 Q150,55 300,30 T600,30 T900,30 T1200,30" fill="none" stroke="#FFC93C" stroke-width="4"/>
+      <circle class="bouncing-dot d1" cx="300" cy="30" r="7" fill="#4FC3F7"/>
+      <circle class="bouncing-dot d2" cx="680" cy="24" r="8" fill="#4CAF50"/>
+      <circle class="bouncing-dot d3" cx="950" cy="34" r="7" fill="#FF7A8A"/>
+    </svg>
+  </div>
+
+  <!-- 7. Toppers Section -->
+  <section id="toppers" class="section reveal-section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag tag-yellow">Hall of Fame</span>
+        <h2>Academic Toppers</h2>
+        <p class="section-sub">Celebrating hard work and top achievers by class and year.</p>
+      </div>
+
+      <form class="topper-filters" id="topper-filter-form" method="get" action="{{ url_for('public.index') }}#toppers">
+        <label class="filter-group">
+          <span>Class</span>
+          <select name="topper_class" id="topper-class">
+            {% for cls in topper_classes %}
+              <option value="{{ cls }}" {% if cls == selected_class %}selected{% endif %}>{{ cls }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label class="filter-group">
+          <span>Year</span>
+          <select name="topper_year" id="topper-year">
+            {% for yr in topper_years %}
+              <option value="{{ yr }}" {% if yr == selected_year %}selected{% endif %}>{{ yr }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <noscript>
+          <button type="submit" class="btn btn-primary">Filter</button>
+        </noscript>
+      </form>
+
+      <div class="card-grid three-col stagger-grid" id="toppers-grid">
+        {% for topper in toppers %}
+        <article class="topper-card reveal-card {% if topper.rank <= 3 %}top-three{% endif %}" data-rank="{{ topper.rank }}">
+          <div class="topper-confetti-layer" aria-hidden="true"></div>
+          <div class="trophy-badge" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="30" height="30" class="trophy-svg">
+              <path d="M10 6h16v8a8 8 0 0 1-16 0V6z" fill="#FFC93C" stroke="#1F3A93" stroke-width="2"/>
+              <path d="M10 9H6a3 3 0 0 0 0 6h4M26 9h4a3 3 0 0 1 0 6h-4" fill="none" stroke="#FFC93C" stroke-width="2.5"/>
+              <rect x="15" y="22" width="6" height="6" fill="#1F3A93"/>
+              <rect x="11" y="28" width="14" height="4" rx="2" fill="#1F3A93"/>
+            </svg>
+            {% if topper.rank <= 3 %}
+              <span class="rank-pill">#{{ topper.rank }}</span>
+            {% endif %}
+          </div>
+          <img src="{{ topper.photo_url }}" alt="{{ topper.name }}" class="topper-photo">
+          <h3>{{ topper.name }}</h3>
+          <p class="topper-meta">Class {{ topper.class_name }} • Section {{ topper.section }} • {{ topper.year }}</p>
+          <div class="topper-stats">
+            <span>Roll: {{ topper.roll_number }}</span>
+            <strong>Marks: {{ topper.marks }}</strong>
+          </div>
+        </article>
+        {% else %}
+        <p class="empty-note">No toppers recorded for this selection yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Animated Counters -->
+  <section id="stats" class="section stats-section reveal-section">
+    <div class="container">
+      <div class="stats-grid stagger-grid">
+        <div class="stat-card reveal-card">
+          <span class="stat-number" data-target="{{ site_settings.stat_years_excellence }}">0</span>
+          <span class="stat-label">Years of Excellence</span>
+        </div>
+        <div class="stat-card reveal-card">
+          <span class="stat-number" data-target="{{ site_settings.stat_teachers }}">0</span>
+          <span class="stat-label">Teachers</span>
+        </div>
+        <div class="stat-card reveal-card">
+          <span class="stat-number" data-target="{{ site_settings.stat_students }}">0</span>
+          <span class="stat-label">Students</span>
+        </div>
+        <div class="stat-card reveal-card">
+          <span class="stat-number" data-target="{{ site_settings.stat_toppers }}">0</span>
+          <span class="stat-label">Toppers Produced</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Events Timeline -->
+  <section id="events" class="section reveal-section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag tag-blue">Campus Life</span>
+        <h2>Events &amp; Announcements</h2>
+        <p class="section-sub">Latest celebrations, workshops, and academic milestones.</p>
+      </div>
+
+      <div class="timeline" id="events-timeline">
+        <div class="timeline-line" aria-hidden="true">
+          <div class="timeline-line-fill" id="timeline-line-fill"></div>
+        </div>
+        {% for event in events %}
+        <article class="timeline-item reveal-card">
+          <span class="timeline-dot" aria-hidden="true"></span>
+          <div class="timeline-card">
+            <time class="event-date" datetime="{{ event.event_date.isoformat() }}">
+              {{ event.event_date.strftime('%B %d, %Y') }}
+            </time>
+            <h3>{{ event.title }}</h3>
+            <p>{{ event.description }}</p>
+            {% if event.image %}
+              <img src="{{ photo_url(event.image) }}" alt="{{ event.title }}" class="event-image">
+            {% endif %}
+          </div>
+        </article>
+        {% else %}
+        <p class="empty-note">Upcoming school events will appear here soon.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Gallery -->
+  <section id="gallery" class="section reveal-section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag tag-pink">Memories</span>
+        <h2>Photo Gallery</h2>
+        <p class="section-sub">Click any photo to view it larger.</p>
+      </div>
+
+      <div class="gallery-grid stagger-grid" id="gallery-grid">
+        {% for item in gallery %}
+        <button
+          type="button"
+          class="gallery-item reveal-card"
+          data-src="{{ photo_url(item.image) }}"
+          data-caption="{{ item.caption or 'School Moment' }}"
+          aria-label="Open photo: {{ item.caption or 'School Moment' }}"
+        >
+          <img src="{{ photo_url(item.image) }}" alt="{{ item.caption or 'School gallery photo' }}">
+          {% if item.caption %}
+            <span class="gallery-caption">{{ item.caption }}</span>
+          {% endif %}
+        </button>
+        {% else %}
+        <p class="empty-note">Gallery photos will be added soon.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery Lightbox Modal -->
+  <div class="lightbox" id="gallery-lightbox" role="dialog" aria-modal="true" aria-label="Gallery Image Preview" hidden>
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close lightbox">&times;</button>
+    <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Previous photo">&#10094;</button>
+    <div class="lightbox-content">
+      <img src="" alt="" id="lightbox-img">
+      <p id="lightbox-caption"></p>
+    </div>
+    <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Next photo">&#10095;</button>
+  </div>
+
+  <!-- 11. Admissions -->
+  <section id="admissions" class="section reveal-section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag tag-green">Join Us</span>
+        <h2>Admissions</h2>
+        <p class="section-sub">Welcoming curious learners into Grades 1–10.</p>
+      </div>
+
+      <div class="admissions-layout">
+        <div class="apply-path" id="apply-path">
+          <h3>How to Apply</h3>
+          <ol class="apply-steps">
+            {% for step in site_settings.admissions_how_to_apply.splitlines() if step.strip() %}
+            <li class="apply-step">
+              <span class="step-num">{{ loop.index }}</span>
+              <p>{{ step.strip() }}</p>
+            </li>
+            {% endfor %}
+          </ol>
+        </div>
+
+        <div class="admissions-side">
+          <div class="info-card reveal-card">
+            <h3>Eligibility</h3>
+            <p>{{ site_settings.admissions_eligibility }}</p>
+          </div>
+          <div class="info-card reveal-card">
+            <h3>Important Dates</h3>
+            <p>{{ site_settings.admissions_important_dates }}</p>
+          </div>
+          <div class="prospectus-box reveal-card">
+            <h3>School Prospectus</h3>
+            <p>Download our official information booklet with curriculum and campus details.</p>
+            <a href="{{ url_for('public.download_prospectus') }}" class="btn btn-primary ripple-btn">
+              Download Prospectus (PDF)
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11b. Fees & Official Receipt Lookup -->
+  <section id="fees" class="section reveal-section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag tag-blue">Fee Receipts</span>
+        <h2>Fee Receipt Tracker</h2>
+        <p class="section-sub">Parents can verify fee payments and print or save official school receipts as PDF.</p>
+      </div>
+
+      <div class="fees-grid">
+        <div class="info-card reveal-card fee-lookup-card">
+          <h3>Look Up &amp; Print Receipt</h3>
+          <p class="fee-hint">Enter your child's Admission Number (e.g., <strong>VFS0041</strong>) or Receipt Number (e.g., <strong>1</strong>) and registered 10-digit parent mobile.</p>
+          <form id="fee-lookup-form" method="post" action="{{ url_for('public.fee_lookup') }}" novalidate>
+            {{ fee_form.hidden_tag() }}
+            <div class="form-field">
+              {{ fee_form.lookup_id.label }}
+              {{ fee_form.lookup_id(placeholder="e.g., VFS0041 or 1") }}
+            </div>
+            <div class="form-field">
+              {{ fee_form.parent_phone.label }}
+              {{ fee_form.parent_phone(placeholder="Registered 10-digit parent mobile") }}
+            </div>
+            <button type="submit" class="btn btn-primary ripple-btn">Find Fee Receipts</button>
+            <div class="form-status" id="fee-lookup-status" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+
+        <div class="info-card reveal-card fee-results-card" id="fee-lookup-results">
+          <h3>Your Fee Summary</h3>
+          <p class="fee-empty-note">Verified student fee balance and printable receipts will appear here.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. Contact -->
+  <section id="contact" class="section reveal-section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag tag-yellow">Get in Touch</span>
+        <h2>Contact Us</h2>
+        <p class="section-sub">We are happy to answer parent questions and schedule campus visits.</p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-info reveal-card">
+          <div class="contact-item">
+            <strong>Address</strong>
+            <p>{{ site_settings.address }}</p>
+          </div>
+          <div class="contact-item">
+            <strong>Phone</strong>
+            <p><a href="tel:{{ site_settings.phone }}">{{ site_settings.phone }}</a></p>
+          </div>
+          <div class="contact-item">
+            <strong>Email</strong>
+            <p><a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a></p>
+          </div>
+
+          <div class="map-box">
+            {% if site_settings.map_embed_url %}
+              <iframe
+                title="School Location Map"
+                src="{{ site_settings.map_embed_url }}"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            {% else %}
+              <div class="map-placeholder">
+                <p>Google Maps Embed Placeholder — {{ site_settings.address }}</p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="contact-form-card reveal-card" id="contact-form-card">
+          <!-- Animated flying paper plane shown when form is submitted -->
+          <div class="paper-plane-track" id="paper-plane-track" aria-hidden="true">
+            <svg class="paper-plane-svg" viewBox="0 0 64 64" width="52" height="52">
+              <polygon points="4,30 60,8 42,56 28,38" fill="#4FC3F7" stroke="#1F3A93" stroke-width="3" stroke-linejoin="round"/>
+              <line x1="60" y1="8" x2="28" y2="38" stroke="#1F3A93" stroke-width="2.5"/>
+            </svg>
+          </div>
+
+          <h3>Send Us a Message</h3>
+          <form id="contact-form" method="post" action="{{ url_for('public.index') }}#contact" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="form-field">
+              {{ form.name.label }}
+              {{ form.name(placeholder="Parent or Student Name") }}
+              {% for err in form.name.errors %}
+                <span class="field-error">{{ err }}</span>
+              {% endfor %}
+            </div>
+
+            <div class="form-field">
+              {{ form.email.label }}
+              {{ form.email(placeholder="you@example.com") }}
+              {% for err in form.email.errors %}
+                <span class="field-error">{{ err }}</span>
+              {% endfor %}
+            </div>
+
+            <div class="form-field">
+              {{ form.phone.label }}
+              {{ form.phone(placeholder="Optional phone number") }}
+              {% for err in form.phone.errors %}
+                <span class="field-error">{{ err }}</span>
+              {% endfor %}
+            </div>
+
+            <div class="form-field">
+              {{ form.message.label }}
+              {{ form.message(rows=4, placeholder="Ask about admissions, grades, or campus tours...") }}
+              {% for err in form.message.errors %}
+                <span class="field-error">{{ err }}</span>
+              {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-primary ripple-btn" id="contact-submit-btn">
+              Send Message
+            </button>
+            <div class="form-status" id="contact-status" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Footer with small animated wave -->
+<footer class="site-footer">
+  <div class="footer-wave" aria-hidden="true">
+    <svg viewBox="0 0 1200 50" preserveAspectRatio="none">
+      <path class="footer-wave-path" d="M0,25 Q150,0 300,25 T600,25 T900,25 T1200,25 L1200,50 L0,50 Z" fill="#F4F8FF"/>
+    </svg>
+  </div>
+  <div class="container footer-grid">
+    <div>
+      <div class="footer-brand">
+        <img
+          src="{{ url_for('static', filename='images/school-logo.png') }}"
+          alt="{{ site_settings.school_name }} Logo"
+          class="footer-logo-img"
+        >
+        <h3>{{ site_settings.school_name }}</h3>
+      </div>
+      <p>{{ site_settings.address }}</p>
+      <p class="copyright">&copy; 2026 {{ site_settings.school_name }}. All rights reserved.</p>
+    </div>
+    <div>
+      <h4>Quick Links</h4>
+      <ul class="footer-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#faculty">Faculty</a></li>
+        <li><a href="#toppers">Toppers</a></li>
+        <li><a href="#admissions">Admissions</a></li>
+        <li><a href="#fees">Fees</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Connect</h4>
+      <ul class="footer-links">
+        {% if site_settings.social_facebook %}
+          <li><a href="{{ site_settings.social_facebook }}" target="_blank" rel="noopener noreferrer">Facebook</a></li>
+        {% endif %}
+        {% if site_settings.social_instagram %}
+          <li><a href="{{ site_settings.social_instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+        {% endif %}
+        {% if site_settings.social_youtube %}
+          <li><a href="{{ site_settings.social_youtube }}" target="_blank" rel="noopener noreferrer">YouTube</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<!-- Floating Back-to-Top Rocket Button -->
+<button type="button" class="rocket-top-btn" id="back-to-top" aria-label="Back to top" hidden>
+  <svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true">
+    <path d="M24 6c7 7 10 16 10 25H14c0-9 3-18 10-25z" fill="#FFFFFF" stroke="#1F3A93" stroke-width="2.5"/>
+    <circle cx="24" cy="20" r="4" fill="#4FC3F7"/>
+    <path d="M14 25l-6 7h6M34 25l6 7h-6" fill="#FF7A8A"/>
+    <path class="rocket-flame" d="M20 33l4 10 4-10z" fill="#FFC93C"/>
+  </svg>
+</button>
+{% endblock %}

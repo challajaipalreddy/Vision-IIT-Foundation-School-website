@@ -1,0 +1,192 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Timetable Manager{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>School Timetable ({{ current_year.name }})</h1>
+      <p class="muted">Set each Class &amp; Section's weekly schedule or view any teacher's weekly timetable. Teacher double-booking is blocked automatically.</p>
+    </div>
+    <div class="form-actions no-print">
+      <button type="button" onclick="window.print()" class="btn btn-secondary">Print Timetable</button>
+    </div>
+  </div>
+
+  <div class="session-tabs no-print">
+    <a href="{{ url_for('admin_students.timetable', view='class', section_id=selected_section.id if selected_section else '') }}" class="session-tab {% if view_mode == 'class' %}active{% endif %}">
+      Class Timetable (Edit)
+    </a>
+    <a href="{{ url_for('admin_students.timetable', view='teacher', faculty_id=selected_faculty.id if selected_faculty else '') }}" class="session-tab {% if view_mode == 'teacher' %}active{% endif %}">
+      Teacher Timetable (View)
+    </a>
+  </div>
+
+  {% if view_mode == 'class' %}
+  <form method="get" class="filter-bar no-print">
+    <input type="hidden" name="view" value="class">
+    <label>Class &amp; Section:
+      <select name="section_id" onchange="this.form.submit()">
+        {% for sec in sections %}
+          <option value="{{ sec.id }}" {% if selected_section and sec.id == selected_section.id %}selected{% endif %}>
+            Class {{ sec.class_level.name }} - {{ sec.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="btn btn-secondary btn-sm">Load Class</button>
+  </form>
+
+  {% if selected_section %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="view" value="class">
+    <input type="hidden" name="section_id" value="{{ selected_section.id }}">
+
+    <div class="panel-head no-print" style="margin-bottom: 10px;">
+      <strong>Editing: Class {{ selected_section.class_level.name }} - Section {{ selected_section.name }}</strong>
+      <div class="form-actions">
+        <button type="submit" name="action" value="copy_monday" class="btn btn-secondary" onclick="return confirm('Copy Monday periods to Tuesday–Saturday and save?');">Copy Mon &rarr; Tue–Sat &amp; Save</button>
+        <button type="submit" name="action" value="save" class="btn btn-primary">Save Timetable</button>
+      </div>
+    </div>
+
+    <div class="tt-scroll">
+      <table class="admin-table tt-grid">
+        <thead>
+          <tr>
+            <th>Period / Time</th>
+            {% for d_idx, d_name in weekdays %}
+              <th>{{ d_name }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in periods %}
+            {% if p.is_break %}
+            <tr class="tt-break-row">
+              <td><strong>{{ p.label }}</strong><br><span class="muted">{{ p.start_time }} – {{ p.end_time }}</span></td>
+              <td colspan="6" style="text-align:center;"><strong>{{ p.label }} ({{ p.start_time }} – {{ p.end_time }})</strong></td>
+            </tr>
+            {% else %}
+            <tr>
+              <td><strong>{{ p.label }}</strong><br><span class="muted">{{ p.start_time }} – {{ p.end_time }}</span></td>
+              {% for d_idx, d_name in weekdays %}
+              {% set slot = section_map.get((d_idx, p.period_no)) %}
+              <td class="tt-cell">
+                <input type="text" name="subject_{{ d_idx }}_{{ p.period_no }}" value="{{ slot.subject if slot else '' }}" placeholder="Subject" class="tt-input">
+                <select name="faculty_{{ d_idx }}_{{ p.period_no }}" class="tt-select">
+                  <option value="">-- Teacher --</option>
+                  {% for f in faculty_list %}
+                    <option value="{{ f.id }}" {% if slot and slot.faculty_id == f.id %}selected{% endif %}>
+                      {{ f.name }} ({{ f.subject }})
+                    </option>
+                  {% endfor %}
+                </select>
+              </td>
+              {% endfor %}
+            </tr>
+            {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top: 14px;" class="no-print">
+      <button type="submit" name="action" value="save" class="btn btn-primary">Save Timetable</button>
+    </div>
+  </form>
+  {% endif %}
+
+  {% else %}
+  <form method="get" class="filter-bar no-print">
+    <input type="hidden" name="view" value="teacher">
+    <label>Teacher:
+      <select name="faculty_id" onchange="this.form.submit()">
+        {% for f in faculty_list %}
+          <option value="{{ f.id }}" {% if selected_faculty and f.id == selected_faculty.id %}selected{% endif %}>
+            {{ f.name }} ({{ f.subject }})
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="btn btn-secondary btn-sm">View Schedule</button>
+  </form>
+
+  {% if selected_faculty %}
+  <h2 style="margin-bottom: 10px;">Weekly Timetable — {{ selected_faculty.name }} ({{ selected_faculty.subject }})</h2>
+  <div class="tt-scroll">
+    <table class="admin-table tt-grid">
+      <thead>
+        <tr>
+          <th>Period / Time</th>
+          {% for d_idx, d_name in weekdays %}
+            <th>{{ d_name }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in periods %}
+          {% if p.is_break %}
+          <tr class="tt-break-row">
+            <td><strong>{{ p.label }}</strong><br><span class="muted">{{ p.start_time }} – {{ p.end_time }}</span></td>
+            <td colspan="6" style="text-align:center;"><strong>{{ p.label }} ({{ p.start_time }} – {{ p.end_time }})</strong></td>
+          </tr>
+          {% else %}
+          <tr>
+            <td><strong>{{ p.label }}</strong><br><span class="muted">{{ p.start_time }} – {{ p.end_time }}</span></td>
+            {% for d_idx, d_name in weekdays %}
+            {% set entry = teacher_map.get((d_idx, p.period_no)) %}
+            <td class="tt-cell">
+              {% if entry %}
+                <strong>Class {{ entry.section.class_level.name }} - {{ entry.section.name }}</strong><br>
+                <span class="muted">{{ entry.subject }}</span>
+              {% else %}
+                <span class="muted">Free</span>
+              {% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">Add faculty members first to inspect teacher timetables.</p>
+  {% endif %}
+  {% endif %}
+</div>
+
+<div class="panel no-print">
+  <details>
+    <summary style="cursor:pointer; font-weight:700; color:#1F3A93;">Edit School Bell / Period Timings</summary>
+    <form method="post" action="{{ url_for('admin_students.timetable_periods_update') }}" style="margin-top: 14px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Slot</th>
+            <th>Label</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in periods %}
+          <tr>
+            <td>{{ 'Break' if p.is_break else 'Period ' ~ p.period_no }}</td>
+            <td><input type="text" name="label_{{ p.id }}" value="{{ p.label }}" style="padding:5px 8px;"></td>
+            <td><input type="text" name="start_{{ p.id }}" value="{{ p.start_time }}" style="padding:5px 8px;"></td>
+            <td><input type="text" name="end_{{ p.id }}" value="{{ p.end_time }}" style="padding:5px 8px;"></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div style="margin-top: 12px;">
+        <button type="submit" class="btn btn-primary">Save Period Timings</button>
+      </div>
+    </form>
+  </details>
+</div>
+{% endblock %}

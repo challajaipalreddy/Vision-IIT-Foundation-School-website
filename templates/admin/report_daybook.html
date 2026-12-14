@@ -1,0 +1,65 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Day Book{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>Day Book ({{ chosen_date }})</h1>
+      <p class="muted">All fee receipts issued on the selected date, with totals by payment mode.</p>
+    </div>
+    <a href="{{ url_for('admin_fees.report_daybook', date=chosen_date, export='csv') }}" class="btn btn-secondary">Export CSV</a>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <input type="date" name="date" value="{{ chosen_date }}">
+    <button type="submit" class="btn btn-secondary">Load Date</button>
+  </form>
+
+  <div class="stat-grid">
+    <div class="stat-box highlight">
+      <span class="stat-val">&#8377;{{ "{:,.2f}".format(grand_total) }}</span>
+      <span class="stat-name">Total Active Collection</span>
+    </div>
+    {% for mode, amt in mode_totals.items() %}
+    <div class="stat-box">
+      <span class="stat-val">&#8377;{{ "{:,.2f}".format(amt) }}</span>
+      <span class="stat-name">{{ mode }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if receipts %}
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Receipt #</th>
+        <th>Adm. No</th>
+        <th>Student</th>
+        <th>Class</th>
+        <th>Mode &amp; Ref</th>
+        <th>Amount</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in receipts %}
+      <tr>
+        <td><strong>#{{ p.receipt_no }}</strong></td>
+        <td>{{ p.student.admission_no }}</td>
+        <td>{{ p.student.name }}</td>
+        <td>{{ p.enrollment.class_level.name }}-{{ p.enrollment.section.name }}</td>
+        <td>{{ p.payment_mode }}{% if p.reference_no %} • {{ p.reference_no }}{% endif %}</td>
+        <td><strong>&#8377;{{ "{:,.2f}".format(p.total_amount) }}</strong></td>
+        <td>{% if p.is_cancelled %}<span class="err" style="display:inline;">Cancelled</span>{% else %}<span class="badge-paid">Active</span>{% endif %}</td>
+        <td><a href="{{ url_for('admin_fees.receipt_print', payment_id=p.id) }}" class="btn btn-secondary">Print</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No receipts found for {{ chosen_date }}.</p>
+  {% endif %}
+</div>
+{% endblock %}

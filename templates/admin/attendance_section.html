@@ -1,0 +1,24 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Mark Attendance - Class {{ section.class_level.name }}-{{ section.name }}{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h1>Attendance — Class {{ section.class_level.name }} - {{ section.name }}</h1>
+      <p class="muted">
+        Academic Year: <strong>{{ current_year.name }}</strong>
+        {% if already_marked %} • <span class="badge-paid">Already Marked — Saving updates records</span>{% endif %}
+      </p>
+    </div>
+    <div class="form-actions">
+      <a href="{{ url_for('admin_students.attendance_overview', date=chosen_date) }}" class="btn btn-secondary">All Classes</a>
+      <a href="{{ url_for('admin_students.attendance_report', section_id=section.id) }}" class="btn btn-secondary">Class % Report</a>
+    </div>
+  </div>
+
+  {% set morning_tab_url = url_for('admin_students.attendance_section', section_id=section.id, date=chosen_date, session_slot='morning') %}
+  {% set afternoon_tab_url = url_for('admin_students.attendance_section', section_id=section.id, date=chosen_date, session_slot='afternoon') %}
+  {% include "shared/_attendance_sheet.html" %}
+</div>
+{% endblock %}

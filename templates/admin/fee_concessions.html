@@ -1,0 +1,65 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Concessions - {{ student.admission_no }}{% endblock %}
+
+{% block content %}
+<div class="panel narrow">
+  <h1>Fee Concessions</h1>
+  <p class="muted">
+    <strong>{{ student.name }}</strong> ({{ student.admission_no }}) •
+    Class {{ enrollment.class_level.name }}-{{ enrollment.section.name }} ({{ enrollment.academic_year.name }}) •
+    Pending: <strong>&#8377;{{ "{:,.2f}".format(summary.total_pending) }}</strong>
+  </p>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      {{ form.charge_id.label }}
+      {{ form.charge_id() }}
+    </div>
+    <div class="two-col">
+      <div class="form-group">
+        {{ form.concession_type.label }}
+        {{ form.concession_type() }}
+      </div>
+      <div class="form-group">
+        {{ form.value.label }}
+        {{ form.value(placeholder="e.g., 1000 or 10") }}
+        {% for err in form.value.errors %}<span class="err">{{ err }}</span>{% endfor %}
+      </div>
+    </div>
+    <div class="form-group">
+      {{ form.reason.label }}
+      {{ form.reason(placeholder="e.g., Sibling discount / Merit scholarship") }}
+      {% for err in form.reason.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Apply Concession</button>
+      <a href="{{ url_for('admin_students.student_detail', student_id=student.id) }}" class="btn btn-secondary">Back to Student</a>
+    </div>
+  </form>
+</div>
+
+<div class="panel narrow">
+  <h2>Applied Concessions</h2>
+  {% if summary.concessions %}
+  <table class="admin-table">
+    <thead>
+      <tr><th>Target</th><th>Type</th><th>Discount</th><th>Reason</th><th>Added By</th></tr>
+    </thead>
+    <tbody>
+      {% for c in summary.concessions %}
+      <tr>
+        <td>{{ c.charge.description if c.charge else 'Whole Account' }}</td>
+        <td>{{ c.value }} ({{ c.concession_type }})</td>
+        <td><strong>&#8377;{{ "{:,.2f}".format(c.amount) }}</strong></td>
+        <td>{{ c.reason }}</td>
+        <td>{{ c.added_by }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No concessions applied yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

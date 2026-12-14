@@ -1,0 +1,31 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Transfer Out - {{ student.admission_no }}{% endblock %}
+
+{% block content %}
+<div class="panel narrow">
+  <h1>Transfer Out Student</h1>
+  <p class="muted">
+    <strong>{{ student.name }}</strong> ({{ student.admission_no }}) •
+    Class {{ enrollment.class_level.name }}-{{ enrollment.section.name }} ({{ enrollment.academic_year.name }})
+  </p>
+  <p>Students are never deleted. Marking as left keeps full academic and fee history.</p>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      {{ form.left_on.label }}
+      {{ form.left_on(type="date") }}
+      {% for err in form.left_on.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+    <div class="form-group">
+      {{ form.leave_reason.label }}
+      {{ form.leave_reason(placeholder="e.g., Family relocation / Transfer Certificate issued") }}
+      {% for err in form.leave_reason.errors %}<span class="err">{{ err }}</span>{% endfor %}
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-danger">Mark as Left</button>
+      <a href="{{ url_for('admin_students.student_detail', student_id=student.id) }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
