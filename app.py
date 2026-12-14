@@ -245,11 +245,18 @@ def _bootstrap_production_defaults(app: Flask) -> None:
 
         env_user = (os.environ.get("ADMIN_USERNAME") or "").strip()
         env_pass = os.environ.get("ADMIN_PASSWORD") or ""
-        if env_user and len(env_pass) >= 6 and Admin.query.count() == 0:
-            admin = Admin(username=env_user)
-            admin.set_password(env_pass)
-            db.session.add(admin)
-            db.session.commit()
+        force_sync = os.environ.get("ADMIN_SYNC", "0") == "1"
+        if env_user and len(env_pass) >= 6:
+            existing_admin = Admin.query.first()
+            if existing_admin is None:
+                admin = Admin(username=env_user)
+                admin.set_password(env_pass)
+                db.session.add(admin)
+                db.session.commit()
+            elif force_sync:
+                existing_admin.username = env_user
+                existing_admin.set_password(env_pass)
+                db.session.commit()
     except Exception:
         db.session.rollback()
 
